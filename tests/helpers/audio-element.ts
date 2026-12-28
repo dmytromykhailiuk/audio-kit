@@ -8,6 +8,8 @@ interface PendingPlay {
 export interface FakeAudioElement extends EventTarget {
   src: string;
   loop: boolean;
+  muted: boolean;
+  preload: string;
   currentTime: number;
   readonly duration: number;
   readonly paused: boolean;
@@ -27,7 +29,6 @@ export interface FakeAudioElement extends EventTarget {
   loadMetadata(duration: number): void;
   startSound(): void;
   advanceTo(seconds: number): void;
-  completeSeek(): void;
   reachEnd(): void;
   breakDown(): void;
   countListeners(): number;
@@ -58,6 +59,8 @@ export const installAudioElement = (): AudioElementFakes => {
 
   class FakeAudio extends EventTarget implements FakeAudioElement {
     loop = false;
+    muted = false;
+    preload = "";
     duration = Number.NaN;
     paused = true;
     seeking = false;
@@ -169,11 +172,6 @@ export const installAudioElement = (): AudioElementFakes => {
     advanceTo(seconds: number): void {
       this.time = seconds;
       this.emit("timeupdate");
-    }
-
-    completeSeek(): void {
-      this.seeking = false;
-      this.emit("seeked");
     }
 
     reachEnd(): void {

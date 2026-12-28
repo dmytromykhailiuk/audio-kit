@@ -68,18 +68,28 @@ describe("load", () => {
     expect(load).not.toHaveBeenCalled();
   });
 
-  it("calls load() of the element synchronously and play() only after the metadata", async () => {
-    const { load, request } = createPendingLoad();
-    const player = createAudioPlayer({ load });
-    player.play("a", { duration: 5 });
-    expect(fakes.element.loadCalls).toBeGreaterThan(0);
+  it.each([
+    ["a URL", () => "https://example.com/a", {}],
+    ["a blob", () => new Blob(["a"]), {}],
+    ["a URL with a known duration", () => "https://example.com/a", { duration: 5 }],
+  ])(
+    "calls load() of the element synchronously and play() once %s arrives",
+    async (_, create, options) => {
+      const { load, request } = createPendingLoad();
+      const player = createAudioPlayer({ load });
+      player.play("a", options);
+      expect(fakes.element.loadCalls).toBe(1);
+      await flush();
+      expect(fakes.element.playCalls).toBe(0);
 
-    request("a").resolve("https://example.com/a");
-    await flush();
-    expect(fakes.element.playCalls).toBe(0);
-    fakes.element.loadMetadata(5);
-    expect(fakes.element.playCalls).toBe(1);
-  });
+      request("a").resolve(create());
+      await flush();
+      expect(fakes.element.readyState).toBe(0);
+      expect(fakes.element.playCalls).toBe(1);
+      fakes.element.loadMetadata(5);
+      expect(fakes.element.playCalls).toBe(1);
+    },
+  );
 
   it.each([[null], [undefined], [""]])("rejects %j with LOAD_FAILED", async (value) => {
     const player = createAudioPlayer({ load: () => value });

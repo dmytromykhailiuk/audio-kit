@@ -147,11 +147,14 @@ describe("the audio element", () => {
     expect(fakes.elements).toHaveLength(1);
   });
 
-  it("is played synchronously when the duration is known", () => {
+  it("is played synchronously exactly once, with and without a known duration", () => {
     const sources: [AudioSource, PlayOptions][] = [
       [createRecording(), {}],
       [new Blob(["sound"]), { duration: 3 }],
       [URL_A, { duration: 3 }],
+      [createRecording({ duration: 0 }), {}],
+      [new Blob(["sound"]), {}],
+      [URL_A, {}],
     ];
     for (const [source, options] of sources) {
       createAudioPlayer().play(source, options);
@@ -324,7 +327,7 @@ describe("pause and resume", () => {
     const player = createAudioPlayer();
     player.play(URL_A);
     player.resume();
-    expect(fakes.element.playCalls).toBe(0);
+    expect(fakes.element.playCalls).toBe(1);
     expect(player.status).toBe("loading");
   });
 });
@@ -628,14 +631,14 @@ describe("stale element events", () => {
     expect(player).toMatchObject({ status: "playing", id: URL_B, duration: 5 });
   });
 
-  it("do not start a source whose metadata is not loaded", () => {
+  it("do not measure a source whose metadata is not loaded", () => {
     const player = createAudioPlayer();
     player.play(URL_A);
     player.play(URL_B);
     fakes.element.dispatchEvent(new Event("loadedmetadata"));
-    expect(fakes.element.playCalls).toBe(0);
-    fakes.element.loadMetadata(5);
-    expect(fakes.element.playCalls).toBe(1);
+    expect(fakes.elements).toHaveLength(1);
+    fakes.element.loadMetadata(Number.POSITIVE_INFINITY);
+    expect(fakes.elements).toHaveLength(2);
   });
 });
 

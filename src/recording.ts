@@ -3,6 +3,7 @@ import { type LevelMeter, createLevelMeter } from "./level-meter";
 import { createListeners } from "./listeners";
 import { getExtension } from "./mime";
 import type { FinishReason, Recording, RecordingStatus } from "./types";
+import { mergeWavChunks } from "./wav-chunks";
 
 const TICK_MS = 50;
 const TIMESLICE_MS = 1000;
@@ -165,8 +166,19 @@ export const createRecording = ({
     }
   };
 
+  const save = (parts: BlobPart[], type: string): void => {
+    file = new File(parts, `${id}.${getExtension(type)}`, { type });
+    end("completed");
+  };
+
+  const saveMerged = async (data: Blob[], type: string): Promise<void> => {
+    const parts = await mergeWavChunks(data).catch(() => data);
+    if (status === "finishing") save(parts, type);
+  };
+
   const complete = (): void => {
-    if (isRunning()) finishReason = "interrupted";
+    const wasRunning = isRunning();
+    if (wasRunning) finishReason = "interrupted";
     const data = chunks;
     release();
     if (duration < minDuration) {
@@ -181,8 +193,13 @@ export const createRecording = ({
       return;
     }
     const type = startedMimeType || data[0]?.type || "";
-    file = new File(data, `${id}.${getExtension(type)}`, { type });
-    end("completed");
+    if (getExtension(type) !== "wav" || data.length === 1) {
+      save(data, type);
+      return;
+    }
+    status = "finishing";
+    if (wasRunning) listeners.notify();
+    void saveMerged(data, type);
   };
 
   const collect = ({ data }: BlobEvent): void => {

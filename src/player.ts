@@ -1,3 +1,4 @@
+import { measureDuration } from "./duration";
 import { AudioKitError } from "./errors";
 import { createListeners } from "./listeners";
 import type {
@@ -11,12 +12,9 @@ import type {
   Recording,
 } from "./types";
 
-const DURATION_TIMEOUT_MS = 1000;
-const PAST_ANY_END = Number.MAX_SAFE_INTEGER;
-
 type FinishResult = "ended" | "stopped";
 
-type Phase = "fetching" | "metadata" | "measuring" | "rewinding" | "starting" | "active";
+type Phase = "fetching" | "starting" | "active";
 
 interface Deferred<T> {
   readonly promise: Promise<T>;
@@ -34,7 +32,7 @@ interface Session {
   readonly finished: Deferred<FinishResult>;
   phase: Phase;
   objectUrl: string | null;
-  timer: ReturnType<typeof setTimeout> | undefined;
+  stopMeasuring: (() => void) | null;
   failure: AudioKitError | null;
 }
 
@@ -119,7 +117,7 @@ export const createAudioPlayer = (playerOptions: AudioPlayerOptions = {}): Audio
   const release = (session: Session): void => {
     const { element, objectUrl } = session;
     current = null;
-    clearTimeout(session.timer);
+    session.stopMeasuring?.();
     for (const [type, handler] of handlers) element.removeEventListener(type, handler);
     element.pause();
     element.removeAttribute("src");
@@ -170,7 +168,6 @@ export const createAudioPlayer = (playerOptions: AudioPlayerOptions = {}): Audio
 
   const start = (session: Session): void => {
     const { element } = session;
-    clearTimeout(session.timer);
     session.phase = "starting";
     element.loop = session.loop;
     requestPlay(session).then(() => {
@@ -184,34 +181,19 @@ export const createAudioPlayer = (playerOptions: AudioPlayerOptions = {}): Audio
     }, session.started.reject);
   };
 
-  const measureDuration = (session: Session): void => {
-    const { element } = session;
-    session.phase = "measuring";
-    session.timer = setTimeout(() => {
-      if (session.phase === "measuring") element.currentTime = 0;
-      start(session);
-    }, DURATION_TIMEOUT_MS);
-    element.currentTime = PAST_ANY_END;
-  };
-
   const setSource = (session: Session, data: Blob | string): void => {
     if (typeof data !== "string") session.objectUrl = URL.createObjectURL(data);
     session.element.src = session.objectUrl ?? (data as string);
   };
 
-  const open = (session: Session, data: Blob | string, playNow: boolean): void => {
+  const open = (session: Session, data: Blob | string): void => {
     try {
       setSource(session, data);
     } catch (cause) {
       fail(session, playbackFailed(cause));
       return;
     }
-    if (playNow) {
-      start(session);
-    } else {
-      session.phase = "metadata";
-      session.element.load();
-    }
+    start(session);
   };
 
   const fetchAudio = async (
@@ -228,7 +210,7 @@ export const createAudioPlayer = (playerOptions: AudioPlayerOptions = {}): Audio
     }
     if (session !== current) return;
     if (data) {
-      open(session, data, false);
+      open(session, data);
     } else {
       const message = `The audio "${id}" could not be loaded.`;
       fail(session, new AudioKitError("LOAD_FAILED", message, { cause }));
@@ -245,14 +227,13 @@ export const createAudioPlayer = (playerOptions: AudioPlayerOptions = {}): Audio
     [
       "loadedmetadata",
       on((session, element) => {
-        if (session.phase !== "metadata" || element.readyState < 1) return;
+        if (element.readyState < 1) return;
         if (Number.isFinite(element.duration)) {
-          start(session);
           update({ duration: element.duration });
-        } else if (session.knownDuration !== null) {
-          start(session);
-        } else {
-          measureDuration(session);
+        } else if (session.knownDuration === null && session.stopMeasuring === null) {
+          session.stopMeasuring = measureDuration(element.src, (duration) => {
+            if (session === current) update({ duration });
+          });
         }
       }),
     ],
@@ -260,17 +241,8 @@ export const createAudioPlayer = (playerOptions: AudioPlayerOptions = {}): Audio
       "durationchange",
       on((session, element) => {
         if (!Number.isFinite(element.duration)) return;
-        if (session.phase === "measuring") {
-          session.phase = "rewinding";
-          element.currentTime = 0;
-        }
+        session.stopMeasuring?.();
         update({ duration: element.duration });
-      }),
-    ],
-    [
-      "seeked",
-      on((session, element) => {
-        if (session.phase === "rewinding" && !element.seeking) start(session);
       }),
     ],
     [
@@ -324,7 +296,7 @@ export const createAudioPlayer = (playerOptions: AudioPlayerOptions = {}): Audio
       finished,
       phase: "fetching",
       objectUrl: null,
-      timer: undefined,
+      stopMeasuring: null,
       failure: null,
     };
   };
@@ -367,7 +339,7 @@ export const createAudioPlayer = (playerOptions: AudioPlayerOptions = {}): Audio
       if (session === current) fetchAudio(session, source, load);
     } else {
       const data = isRecording(source) ? (source.file as File) : source;
-      open(session, data, knownDuration !== null);
+      open(session, data);
       if (session === current) listeners.notify();
     }
     return started.promise;

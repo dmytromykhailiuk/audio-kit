@@ -1174,7 +1174,7 @@ recording.file;      // null until the recording is completed</code></pre>
             <div class="opt">
               <div class="opt-name">duration is Infinity<span class="opt-type">recorded files</span></div>
               <div class="opt-body">
-                <p>Files written by <code>MediaRecorder</code> may carry no duration. The <a href="#play">player</a> takes it from the recording or measures it, so a progress bar works.</p>
+                <p>Files written by <code>MediaRecorder</code> may carry no duration. The <a href="#play">player</a> takes it from the recording or <a href="#no-duration">measures it in the background</a>, so a progress bar works.</p>
               </div>
             </div>
             <div class="opt">
@@ -1214,7 +1214,7 @@ recording.file;      // null until the recording is completed</code></pre>
             <div class="opt">
               <div class="opt-name">maxSize<span class="opt-type">number</span></div>
               <div class="opt-body">
-                <p>Finish the recording when it reaches this many bytes. A <a href="#limits">soft limit</a>. No limit by default.</p>
+                <p>Finish the recording when it reaches this many bytes. A <a href="#limits">soft limit</a>. No limit by default. WAV recorded in pieces is <a href="#formats">merged into one file</a>.</p>
               </div>
             </div>
             <div class="opt">
@@ -1357,7 +1357,7 @@ subscribe(listener: (recording: Recording | null) =&gt; void): Unsubscribe;</cod
               <tbody>
                 <tr><td><code>"recording"</code></td><td>Audio is being recorded</td></tr>
                 <tr><td><code>"paused"</code></td><td>Paused by <code>pause()</code> or by a hidden tab</td></tr>
-                <tr><td><code>"finishing"</code></td><td>Stopped; waiting for the browser to hand over the last data</td></tr>
+                <tr><td><code>"finishing"</code></td><td>Stopped; waiting for the browser to hand over the last data, or merging <a href="#formats">WAV pieces</a></td></tr>
                 <tr><td><code>"completed"</code></td><td>The file is ready</td></tr>
                 <tr><td><code>"cancelled"</code></td><td>Discarded by <code>cancel()</code>, or shorter than <code>minDuration</code></td></tr>
                 <tr><td><code>"failed"</code></td><td>The recording broke and left no audio</td></tr>
@@ -1522,7 +1522,7 @@ if (recording.finishReason === "max-duration") showLimitMessage();</code></pre>
           <div class="note">
             <span class="note-label">maxSize is a soft limit</span>
             <p>
-              The size is checked once per second, when the browser delivers the next piece, so the file may exceed <code>maxSize</code> by about one second of audio. If a server enforces a hard limit, leave some room. Recording in pieces also means the file may carry no duration; the <a href="#play">player</a> handles that.
+              The size is checked once per second, when the browser delivers the next piece, so the file may exceed <code>maxSize</code> by about one second of audio. If a server enforces a hard limit, leave some room. Recording in pieces also means the file may carry no duration; the <a href="#play">player</a> handles that. WAV recorded in pieces is merged into one valid file, and the status is <code>"finishing"</code> meanwhile.
             </p>
           </div>
           <h3 id="hidden-tabs">
@@ -1687,10 +1687,13 @@ await player.play("https://example.com/intro.mp3"); // a player without load</co
               </div>
             </div>
           </div>
-          <div class="note">
+          <div class="note" id="no-duration">
             <span class="note-label">Files without a duration</span>
             <p>
-              If the browser reports <code>Infinity</code> and the length is not known, the player seeks to the end to measure it, then returns to the start. If that takes longer than 1 second, it plays anyway with <code>duration: null</code> and <code>progress: 0</code>. Storing <code>recording.duration</code> next to the file and passing it as <code>duration</code> avoids the wait.
+              Playback starts at once for any source and never waits for the duration; with <code>load</code>, it starts as soon as <code>load</code> returns the data. The duration comes from the recording or the <code>duration</code> option, and otherwise from the browser. If the browser reports <code>Infinity</code>, a separate silent audio element that never plays measures it in the background. Until then <code>duration</code> is <code>null</code> and <code>progress</code> is 0. The sound is not affected, even if measuring fails.
+            </p>
+            <p>
+              Measuring a <code>Blob</code> has no time limit. For a URL without a duration, the browser may make a second request that lasts at most 5 seconds; after that, <code>duration</code> may appear only once the file has fully loaded, and for an endless stream it stays <code>null</code>. Storing <code>recording.duration</code> next to the file and passing it as <code>duration</code> avoids the second request.
             </p>
           </div>
           <h3 id="toggle">
@@ -2139,6 +2142,9 @@ recordButton.hidden = !isRecordingSupported();</code></pre>
   "audio/webm",
 ];</code></pre>
           </div>
+          <p>
+            With <code>maxSize</code> set, the audio is recorded in pieces. WAV recorded this way (for example through <code>audio-recorder-polyfill</code>) is merged into one valid file, and the status is <code>"finishing"</code> meanwhile. Other formats and WAV in one piece are not affected.
+          </p>
           <p>
             Safari before 18.4 records only MP4, and older versions of it may not play a WebM file recorded in Chrome. If recordings move between devices, prefer MP4 where it is available, or convert with <a href="#wav"><code>toWav()</code></a>:
           </p>

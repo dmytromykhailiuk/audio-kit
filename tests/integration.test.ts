@@ -80,6 +80,27 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+const wavChunk = (samples: number[]): ArrayBuffer => {
+  const view = new DataView(new ArrayBuffer(44 + samples.length * 2));
+  const writeTag = (offset: number, tag: string) => {
+    for (let i = 0; i < tag.length; i++) view.setUint8(offset + i, tag.charCodeAt(i));
+  };
+  writeTag(0, "RIFF");
+  view.setUint32(4, 36 + samples.length * 2, true);
+  writeTag(8, "WAVEfmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, 8000, true);
+  view.setUint32(28, 16000, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  writeTag(36, "data");
+  view.setUint32(40, samples.length * 2, true);
+  samples.forEach((sample, index) => view.setInt16(44 + index * 2, sample, true));
+  return view.buffer as ArrayBuffer;
+};
+
 describe("recording to player and WAV", () => {
   it("plays the file of a recording from the first completed notification", async () => {
     const recording = await recorder.start();
@@ -161,5 +182,37 @@ describe("recording to player and WAV", () => {
     recordingFakes.recorder.flush();
     await expect(stopped).resolves.toBe(recording.file);
     expect(recording.status).toBe("completed");
+  });
+
+  it("plays a WAV recording collected in several chunks as one valid file", async () => {
+    recordingFakes.supportedTypes = ["audio/wav"];
+    recordingFakes.finalData = wavChunk([5, 6]);
+    recorder = createAudioRecorder({ mimeType: "audio/wav", maxSize: 1_000_000 });
+    const recording = await recorder.start({ id: "note" });
+    vi.advanceTimersByTime(1000);
+    recordingFakes.recorder.emitData(wavChunk([1, 2]));
+    vi.advanceTimersByTime(1000);
+    recordingFakes.recorder.emitData(wavChunk([3, 4]));
+    vi.advanceTimersByTime(500);
+
+    const file = await recording.stop();
+
+    expect(recording.status).toBe("completed");
+    expect(file?.name).toBe("note.wav");
+    expect(file?.type).toBe("audio/wav");
+    const started = player.play(recording);
+    await flush();
+    const played = audioFakes.blobs.get(audioFakes.element.src);
+    expect(played).toBe(file);
+    expect([...new Uint8Array(await readBytes(played!))]).toEqual([
+      ...new Uint8Array(wavChunk([1, 2, 3, 4, 5, 6])),
+    ]);
+    audioFakes.element.loadMetadata(2.4);
+    await flush();
+    audioFakes.element.startSound();
+    await started;
+    expect(player.id).toBe("note");
+    expect(player.status).toBe("playing");
+    expect(player.duration).toBe(2.4);
   });
 });

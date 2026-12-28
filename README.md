@@ -68,7 +68,7 @@ if (isRecordingSupported()) {
 | `constraints` | `true` | `MediaTrackConstraints` for the microphone. |
 | `bitsPerSecond` | browser default | Audio bit rate. |
 | `maxDuration` | no limit | Finishes the recording after this much recorded time, pauses excluded. |
-| `maxSize` | no limit | Finishes the recording when the data reaches this size. A soft limit: the file may exceed it by about one second of audio. |
+| `maxSize` | no limit | Finishes the recording when the data reaches this size. A soft limit: the file may exceed it by about one second of audio. WAV recorded in pieces is [merged into one file](#browser-support). |
 | `minDuration` | `0` | A shorter recording is cancelled, so its `file` stays `null`. |
 | `pauseWhenHidden` | `true` | Pauses while the tab is hidden and resumes when it is shown again. A manual `pause()` is never resumed automatically. |
 
@@ -141,7 +141,11 @@ const result = await playback.afterFinish(); // "ended" or "stopped"
 | `error: AudioKitError \| null` | Why the last action or playback failed. |
 | `subscribe(listener)` | Calls the listener with the player, immediately and on every change. |
 
-`PlayOptions`: `id`, `loop` and `duration` (seconds, if you already know it). Some recorded files do not carry their duration; the player takes it from the `Recording` or from `options.duration`, and otherwise tries to measure it for up to one second.
+`PlayOptions`: `id`, `loop` and `duration` (seconds, if you already know it). Playback starts at once for any source and never waits for the duration; with `load`, it starts as soon as `load` returns the data.
+
+The duration comes from the `Recording` or from `options.duration`, and otherwise from the browser. Some recorded files carry none, so the browser reports `Infinity`; a separate silent audio element that never plays then measures it in the background. Until it is known, `duration` is `null` and `progress` is 0. The sound is not affected, even if measuring fails.
+
+Measuring a `Blob` has no time limit. For a URL without a duration, the browser may make a second request that lasts at most 5 seconds; after that, `duration` may appear only once the file has fully loaded, and for an endless stream it stays `null`. Passing `duration` avoids the second request.
 
 A `Playback` has an `id` and `afterFinish()`, which resolves with `"ended"` or `"stopped"` and rejects if the playback fails. A looped sound only finishes by being stopped or replaced.
 
@@ -241,6 +245,7 @@ try {
 - Generated ids use `crypto.randomUUID()`, which makes Safari 15.4 the minimum unless you pass your own `id`.
 - Browsers record different formats. By default the first supported one is used, in this order: `audio/webm;codecs=opus`, `audio/mp4;codecs=mp4a.40.2`, `audio/mp4`, `audio/ogg;codecs=opus`, `audio/webm`. The file extension follows the format (`webm`, `m4a`, `ogg`, ...).
 - Not every browser plays every format. If files are shared between browsers, set the `mimeType` order or convert with `toWav()`.
+- With `maxSize` set, the audio is recorded in pieces. WAV recorded this way (for example through `audio-recorder-polyfill`) is merged into one valid file, and `status` is `"finishing"` meanwhile. Other formats and WAV in one piece are not affected.
 - Browsers allow sound only after a user gesture, so call `play()` from an event handler.
 - With `pauseWhenHidden: false`, a hidden tab may delay `maxDuration` by about a second, and iOS turns the microphone off.
 - Creating a recorder or a player on the server is safe; `start()`, `play()` and `toWav()` reject with `UNSUPPORTED` there.
