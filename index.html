@@ -1,0 +1,2930 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>audio-kit — documentation</title>
+    <meta
+      name="description"
+      content="Audio recording and playback for the browser — record the microphone, watch the volume level, play new or stored recordings and export them to WAV. Complete API reference."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ff5e00'/%3E%3Crect x='12.5' y='6' width='7' height='12.5' rx='3.5' fill='%23fff'/%3E%3Cpath d='M8.5 15.5a7.5 7.5 0 0 0 15 0M16 23v3.5' stroke='%23fff' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <style>
+      /* ── tokens ──────────────────────────────────────────────────────── */
+      :root {
+        --ground: #f7f9ff;
+        --surface: #ffffff;
+        --surface-2: #eef1f8;
+        --code-bg: #f7f9ff;
+        --ink: #242424;
+        --ink-2: #363739;
+        --muted: #4a4b4d;
+        --line: #d9dbe0;
+        --line-2: #e6e9f1;
+        --accent: #c23a00;
+        --accent-2: #9c2f00;
+        --accent-soft: #f8edeb;
+        --wire: #3f5c78;
+        --warn: #7a6428;
+        --warn-soft: #f8f4e8;
+        --warn-line: #fae4a2;
+        --danger: #ab2131;
+        --danger-soft: #f6eaf1;
+        --danger-line: #f5d3dc;
+        --scrim: #00000059;
+        --inline-ink: #3f5c78;
+        --inline-bg: #e9eef8;
+        --inline-line: #dde4f0;
+        --code-ink: #2e3440;
+        --tok-kw: #c42222;
+        --tok-str: #1b7431;
+        --tok-num: #1767b8;
+        --tok-com: #666b73;
+        --tok-fn: #7041c8;
+        --tok-type: #0b6b7d;
+        --tok-key: #994700;
+        --tok-tag: #a8286a;
+        --tok-punct: #5a5f69;
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.05),
+          0 8px 24px -12px rgba(0, 0, 0, 0.14);
+        --sans: "Inter var", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+        --mono: Menlo, Monaco, Consolas, "Courier New", monospace;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --ground: #111111;
+          --surface: #191919;
+          --surface-2: #242424;
+          --code-bg: #111111;
+          --ink: #eeeee5;
+          --ink-2: #cdcdc5;
+          --muted: #acaca5;
+          --line: #313131;
+          --line-2: #262626;
+          --accent: #ff7524;
+          --accent-2: #ff9a5c;
+          --accent-soft: #331c0f;
+          --wire: #c9def1;
+          --warn: #fbb451;
+          --warn-soft: #2e2712;
+          --warn-line: #4d3e13;
+          --danger: #f76e85;
+          --danger-soft: #2c1619;
+          --danger-line: #531e24;
+          --scrim: #000000a6;
+          --inline-ink: #c9def1;
+          --inline-bg: #1f1f1f;
+          --inline-line: #2a2a2a;
+          --code-ink: #e5e7eb;
+          --tok-kw: #f47481;
+          --tok-str: #5fc25c;
+          --tok-num: #6fb0fa;
+          --tok-com: #8b949e;
+          --tok-fn: #b799ee;
+          --tok-type: #5cc8d7;
+          --tok-key: #f2a65a;
+          --tok-tag: #f08bb4;
+          --tok-punct: #bbbbbb;
+          --shadow: 0 1px 2px rgba(0, 0, 0, 0.4),
+            0 8px 24px -12px rgba(0, 0, 0, 0.6);
+        }
+      }
+      :root[data-theme="dark"] {
+        --ground: #111111;
+        --surface: #191919;
+        --surface-2: #242424;
+        --code-bg: #111111;
+        --ink: #eeeee5;
+        --ink-2: #cdcdc5;
+        --muted: #acaca5;
+        --line: #313131;
+        --line-2: #262626;
+        --accent: #ff7524;
+        --accent-2: #ff9a5c;
+        --accent-soft: #331c0f;
+        --wire: #c9def1;
+        --warn: #fbb451;
+        --warn-soft: #2e2712;
+        --warn-line: #4d3e13;
+        --danger: #f76e85;
+        --danger-soft: #2c1619;
+        --danger-line: #531e24;
+        --scrim: #000000a6;
+        --inline-ink: #c9def1;
+        --inline-bg: #1f1f1f;
+        --inline-line: #2a2a2a;
+        --code-ink: #e5e7eb;
+        --tok-kw: #f47481;
+        --tok-str: #5fc25c;
+        --tok-num: #6fb0fa;
+        --tok-com: #8b949e;
+        --tok-fn: #b799ee;
+        --tok-type: #5cc8d7;
+        --tok-key: #f2a65a;
+        --tok-tag: #f08bb4;
+        --tok-punct: #bbbbbb;
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.4),
+          0 8px 24px -12px rgba(0, 0, 0, 0.6);
+      }
+      :root[data-theme="light"] {
+        --ground: #f7f9ff;
+        --surface: #ffffff;
+        --surface-2: #eef1f8;
+        --code-bg: #f7f9ff;
+        --ink: #242424;
+        --ink-2: #363739;
+        --muted: #4a4b4d;
+        --line: #d9dbe0;
+        --line-2: #e6e9f1;
+        --accent: #c23a00;
+        --accent-2: #9c2f00;
+        --accent-soft: #f8edeb;
+        --wire: #3f5c78;
+        --warn: #7a6428;
+        --warn-soft: #f8f4e8;
+        --warn-line: #fae4a2;
+        --danger: #ab2131;
+        --danger-soft: #f6eaf1;
+        --danger-line: #f5d3dc;
+        --scrim: #00000059;
+        --inline-ink: #3f5c78;
+        --inline-bg: #e9eef8;
+        --inline-line: #dde4f0;
+        --code-ink: #2e3440;
+        --tok-kw: #c42222;
+        --tok-str: #1b7431;
+        --tok-num: #1767b8;
+        --tok-com: #666b73;
+        --tok-fn: #7041c8;
+        --tok-type: #0b6b7d;
+        --tok-key: #994700;
+        --tok-tag: #a8286a;
+        --tok-punct: #5a5f69;
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.05),
+          0 8px 24px -12px rgba(0, 0, 0, 0.14);
+      }
+
+      /* ── base ────────────────────────────────────────────────────────── */
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      html {
+        -webkit-text-size-adjust: 100%;
+        scroll-behavior: smooth;
+        scroll-padding-top: 1.5rem;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+      body {
+        margin: 0;
+        background: var(--ground);
+        color: var(--ink);
+        font-family: var(--sans);
+        font-size: 16px;
+        line-height: 1.7;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* ── shell ───────────────────────────────────────────────────────── */
+      .shell {
+        display: grid;
+        grid-template-columns: 17rem minmax(0, 1fr);
+        gap: 3.5rem;
+        max-width: 78rem;
+        margin: 0 auto;
+        padding: 0 1.75rem;
+      }
+      @media (max-width: 62rem) {
+        .shell {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 0;
+        }
+      }
+
+      /* ── sidebar ─────────────────────────────────────────────────────── */
+      .rail {
+        position: sticky;
+        top: 0;
+        align-self: start;
+        max-height: 100vh;
+        overflow-y: auto;
+        padding: 2.25rem 0 3rem;
+      }
+      .brand {
+        display: flex;
+        align-items: baseline;
+        gap: 0.5rem;
+        margin-bottom: 0.35rem;
+      }
+      .brand-mark {
+        font: 600 0.95rem/1 var(--mono);
+        color: var(--accent);
+        letter-spacing: -0.01em;
+      }
+      .brand-ver {
+        font: 500 0.7rem/1 var(--mono);
+        color: var(--muted);
+        padding: 0.15rem 0.35rem;
+        border: 1px solid var(--line);
+        border-radius: 0.3rem;
+      }
+      .brand-sub {
+        margin: 0 0 1.5rem;
+        font-size: 0.82rem;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+      .toc-title {
+        font: 600 0.68rem/1 var(--sans);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--muted);
+        margin: 0 0 0.7rem;
+      }
+      nav.toc ol {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.05rem;
+      }
+      nav.toc > ol > li > a {
+        font-weight: 550;
+      }
+      nav.toc a {
+        display: block;
+        padding: 0.27rem 0.6rem;
+        border-left: 2px solid var(--line-2);
+        color: var(--ink-2);
+        text-decoration: none;
+        font-size: 0.855rem;
+        line-height: 1.35;
+        transition: color 0.12s, border-color 0.12s, background 0.12s;
+      }
+      nav.toc a:hover {
+        color: var(--accent);
+        background: var(--accent-soft);
+        border-left-color: var(--accent);
+      }
+      nav.toc a.is-active {
+        color: var(--accent);
+        border-left-color: var(--accent);
+        font-weight: 600;
+      }
+      nav.toc a:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: -2px;
+        border-radius: 0.2rem;
+      }
+      nav.toc ol ol a {
+        padding-left: 1.35rem;
+        font-size: 0.81rem;
+        color: var(--muted);
+      }
+      .rail-foot {
+        margin-top: 1.5rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--line);
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+      /* theme toggle: fixed at the top of the screen, icon only */
+      .theme-toggle {
+        position: fixed;
+        top: 0.9rem;
+        right: 0.9rem;
+        z-index: 20;
+        display: grid;
+        place-items: center;
+        width: 2.35rem;
+        height: 2.35rem;
+        padding: 0;
+        color: var(--ink-2);
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 50%;
+        box-shadow: var(--shadow);
+        cursor: pointer;
+        transition: color 0.12s, border-color 0.12s, background 0.12s;
+      }
+      .theme-toggle:hover {
+        color: var(--accent);
+        border-color: var(--accent);
+        background: var(--accent-soft);
+      }
+      .theme-toggle:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .theme-toggle .icon {
+        width: 1.15rem;
+        height: 1.15rem;
+        /* both icons share one grid cell, so swapping never shifts anything */
+        grid-area: 1 / 1;
+      }
+
+      /* Which icon shows is derived from the same signals that drive the
+         palette, so it stays correct with or without an explicit override. */
+      .icon-sun {
+        display: none;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme]) .icon-moon {
+          display: none;
+        }
+        :root:not([data-theme]) .icon-sun {
+          display: block;
+        }
+      }
+      :root[data-theme="dark"] .icon-moon {
+        display: none;
+      }
+      :root[data-theme="dark"] .icon-sun {
+        display: block;
+      }
+      :root[data-theme="light"] .icon-moon {
+        display: block;
+      }
+      :root[data-theme="light"] .icon-sun {
+        display: none;
+      }
+
+      /* ── mobile top bar: hamburger (left) + theme toggle (right) ──────── */
+      /* Hidden on desktop; the whole apparatus only appears below 62rem.    */
+      .mobile-bar {
+        display: none;
+      }
+      .nav-toggle {
+        display: grid;
+        place-items: center;
+        width: 2.35rem;
+        height: 2.35rem;
+        padding: 0;
+        color: var(--ink-2);
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 0.6rem;
+        box-shadow: var(--shadow);
+        cursor: pointer;
+        transition: color 0.12s, border-color 0.12s, background 0.12s;
+      }
+      .nav-toggle:hover {
+        color: var(--accent);
+        border-color: var(--accent);
+        background: var(--accent-soft);
+      }
+      .nav-toggle:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .nav-toggle .icon {
+        width: 1.3rem;
+        height: 1.3rem;
+        grid-area: 1 / 1; /* both icons share one cell, so swapping never shifts */
+      }
+      .nav-toggle .icon-close {
+        display: none;
+      }
+      .nav-scrim {
+        display: none;
+      }
+
+      @media (max-width: 62rem) {
+        /* the bar itself */
+        .mobile-bar {
+          display: flex;
+          align-items: center;
+          gap: 0.7rem;
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          height: 3.4rem;
+          padding: 0 0.9rem;
+          background: var(--surface);
+          border-bottom: 1px solid var(--line);
+          box-shadow: var(--shadow);
+          z-index: 40;
+        }
+        .mobile-bar .bar-brand {
+          font: 600 0.95rem/1 var(--mono);
+          color: var(--accent);
+          letter-spacing: -0.01em;
+        }
+        /* the existing theme toggle rides on the right end of the bar */
+        .theme-toggle {
+          top: 0.525rem;
+          right: 0.9rem;
+          border-radius: 0.6rem;
+          z-index: 41;
+        }
+        /* make room for the fixed bar and keep anchors clear of it */
+        body {
+          padding-top: 3.4rem;
+        }
+        html {
+          scroll-padding-top: 4.4rem;
+        }
+
+        /* hamburger flips to a close icon while the drawer is open */
+        body.nav-open .nav-toggle .icon-menu {
+          display: none;
+        }
+        body.nav-open .nav-toggle .icon-close {
+          display: block;
+        }
+
+        /* dimmed backdrop behind the drawer */
+        .nav-scrim {
+          display: block;
+          position: fixed;
+          inset: 3.4rem 0 0;
+          background: var(--scrim);
+          opacity: 0;
+          visibility: hidden;
+          transition: opacity 0.18s, visibility 0.18s;
+          z-index: 35;
+        }
+        body.nav-open .nav-scrim {
+          opacity: 1;
+          visibility: visible;
+        }
+
+        /* the sidebar becomes a drawer that drops down from the bar */
+        .rail {
+          position: fixed;
+          top: 3.4rem;
+          left: 0;
+          right: 0;
+          max-height: calc(100dvh - 3.4rem);
+          overflow-y: auto;
+          padding: 1.4rem 1.6rem 2rem;
+          background: var(--ground);
+          border-bottom: 1px solid var(--line);
+          box-shadow: var(--shadow);
+          z-index: 36;
+          transform: translateY(-0.5rem);
+          opacity: 0;
+          visibility: hidden;
+          transition: opacity 0.18s, transform 0.18s, visibility 0.18s;
+        }
+        body.nav-open .rail {
+          transform: none;
+          opacity: 1;
+          visibility: visible;
+        }
+
+        /* inside the drawer the TOC is always expanded — no inner collapse */
+        .toc-shell {
+          border: 0;
+          background: none;
+          padding: 0;
+          margin: 0;
+        }
+        .toc-shell > summary {
+          display: none;
+        }
+      }
+      @media (min-width: 62.001rem) {
+        .toc-shell > summary {
+          display: none;
+        }
+      }
+
+      /* ── content ─────────────────────────────────────────────────────── */
+      main {
+        padding: 2.25rem 0 6rem;
+        min-width: 0;
+      }
+      .lede {
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 2.25rem;
+        margin-bottom: 2.5rem;
+      }
+      h1 {
+        font-family: var(--sans);
+        font-size: clamp(2.1rem, 1.4rem + 2.6vw, 3.1rem);
+        line-height: 1.06;
+        letter-spacing: -0.022em;
+        font-weight: 600;
+        margin: 0 0 0.7rem;
+        text-wrap: balance;
+      }
+      .lede p {
+        font-size: 1.08rem;
+        color: var(--ink-2);
+        margin: 0 0 1rem;
+        max-width: 62ch;
+      }
+      .lede p:last-child {
+        margin-bottom: 0;
+      }
+      .pitch {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        margin-top: 1.25rem;
+      }
+      .pitch span {
+        font: 500 0.74rem/1 var(--mono);
+        color: var(--wire);
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+        border-radius: 2rem;
+        padding: 0.38rem 0.7rem;
+      }
+
+      section {
+        scroll-margin-top: 1.5rem;
+        padding-top: 2.75rem;
+      }
+      section + section {
+        border-top: 1px solid var(--line-2);
+      }
+      h2 {
+        font-family: var(--sans);
+        font-size: 1.85rem;
+        line-height: 1.15;
+        letter-spacing: -0.017em;
+        font-weight: 600;
+        margin: 0 0 0.35rem;
+        text-wrap: balance;
+      }
+      h3 {
+        font-size: 1.12rem;
+        font-weight: 650;
+        letter-spacing: -0.006em;
+        margin: 2.25rem 0 0.6rem;
+        text-wrap: balance;
+      }
+      h4 {
+        font: 600 0.72rem/1 var(--sans);
+        text-transform: uppercase;
+        letter-spacing: 0.09em;
+        color: var(--muted);
+        margin: 1.75rem 0 0.55rem;
+      }
+      .eyebrow {
+        font: 600 0.68rem/1 var(--sans);
+        text-transform: uppercase;
+        letter-spacing: 0.11em;
+        color: var(--accent);
+        margin: 0 0 0.55rem;
+      }
+      p {
+        margin: 0 0 1rem;
+        max-width: 68ch;
+      }
+      li > p {
+        margin-bottom: 0.4rem;
+      }
+      a {
+        color: var(--accent);
+        text-underline-offset: 0.17em;
+        text-decoration-thickness: 0.06em;
+      }
+      a:hover {
+        color: var(--accent-2);
+      }
+      a:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+        border-radius: 0.15rem;
+      }
+      ul,
+      ol {
+        margin: 0 0 1rem;
+        padding-left: 1.25rem;
+        max-width: 68ch;
+      }
+      li {
+        margin-bottom: 0.35rem;
+      }
+      li::marker {
+        color: var(--muted);
+      }
+      strong {
+        font-weight: 640;
+      }
+      hr {
+        border: 0;
+        border-top: 1px solid var(--line-2);
+        margin: 2rem 0;
+      }
+
+      /* inline code */
+      code {
+        font-family: var(--mono);
+        font-size: 0.875em;
+      }
+      p > code,
+      li > code,
+      td > code,
+      th > code,
+      h3 > code,
+      h2 > code,
+      summary > code,
+      dt > code {
+        background: var(--inline-bg);
+        border: 1px solid var(--inline-line);
+        border-radius: 0.3rem;
+        padding: 0.08em 0.34em;
+        color: var(--inline-ink);
+        white-space: nowrap;
+      }
+      /* On a phone a long inline token like
+         `{ provide, useValue | useExisting, … }` is wider than the screen and,
+         kept on one line, pushes the whole page sideways (content gets clipped).
+         Below 62rem let these wrap; desktop keeps them on a single line. */
+      @media (max-width: 62rem) {
+        p > code,
+        li > code,
+        h3 > code,
+        h2 > code,
+        dt > code {
+          white-space: normal;
+          overflow-wrap: anywhere;
+        }
+      }
+
+      /* code blocks */
+      .snippet {
+        margin: 0 0 1.25rem;
+        border: 1px solid var(--line);
+        border-radius: 0.6rem;
+        background: var(--code-bg);
+        overflow: hidden;
+        box-shadow: var(--shadow);
+      }
+      .snippet-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.45rem 0.8rem;
+        border-bottom: 1px solid var(--line-2);
+        background: var(--surface-2);
+      }
+      .snippet-lang {
+        font: 600 0.66rem/1 var(--mono);
+        text-transform: uppercase;
+        letter-spacing: 0.09em;
+        color: var(--muted);
+      }
+      .snippet-note {
+        font: 500 0.72rem/1.3 var(--sans);
+        color: var(--muted);
+        text-align: right;
+      }
+      .snippet pre {
+        margin: 0;
+        padding: 0.95rem 1rem;
+        overflow-x: auto;
+        font-size: 0.845rem;
+        line-height: 1.62;
+      }
+      .snippet code {
+        color: var(--code-ink);
+        white-space: pre;
+      }
+      .tok-str {
+        color: var(--tok-str);
+      }
+      .tok-kw {
+        color: var(--tok-kw);
+      }
+      .tok-com {
+        color: var(--tok-com);
+        font-style: italic;
+      }
+      .tok-num {
+        color: var(--tok-num);
+      }
+      .tok-key {
+        color: var(--tok-key);
+      }
+      .tok-fn {
+        color: var(--tok-fn);
+      }
+      .tok-type {
+        color: var(--tok-type);
+      }
+      .tok-tag {
+        color: var(--tok-tag);
+      }
+      .tok-punct {
+        color: var(--tok-punct);
+      }
+
+      /* callouts */
+      .note {
+        border: 1px solid var(--line);
+        border-left: 3px solid var(--accent);
+        background: var(--surface);
+        border-radius: 0.5rem;
+        padding: 0.9rem 1.1rem;
+        margin: 0 0 1.25rem;
+      }
+      .note > :last-child {
+        margin-bottom: 0;
+      }
+      .note-label {
+        font: 600 0.68rem/1 var(--sans);
+        text-transform: uppercase;
+        letter-spacing: 0.09em;
+        color: var(--accent);
+        display: block;
+        margin-bottom: 0.4rem;
+      }
+      .note.warn {
+        border-left-color: var(--warn);
+        background: var(--warn-soft);
+        border-color: var(--warn-line);
+      }
+      .note.warn .note-label {
+        color: var(--warn);
+      }
+      .note.danger {
+        border-left-color: var(--danger);
+        background: var(--danger-soft);
+        border-color: var(--danger-line);
+      }
+      .note.danger .note-label {
+        color: var(--danger);
+      }
+
+      /* tables */
+      .table-wrap {
+        overflow-x: auto;
+        margin: 0 0 1.25rem;
+        border: 1px solid var(--line);
+        border-radius: 0.6rem;
+        background: var(--surface);
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 0.875rem;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 0.6rem 0.85rem;
+        border-bottom: 1px solid var(--line-2);
+        vertical-align: top;
+      }
+      thead th {
+        font: 600 0.68rem/1.4 var(--sans);
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        color: var(--muted);
+        background: var(--surface-2);
+        white-space: nowrap;
+      }
+      tbody tr:last-child td {
+        border-bottom: 0;
+      }
+      td code {
+        white-space: nowrap;
+      }
+      td:first-child {
+        white-space: nowrap;
+      }
+
+      /* definition rows for option reference */
+      .opts {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+        border: 1px solid var(--line);
+        border-radius: 0.6rem;
+        overflow: hidden;
+        margin: 0 0 1.25rem;
+        background: var(--surface);
+      }
+      .opt {
+        display: grid;
+        grid-template-columns: 13rem minmax(0, 1fr);
+        gap: 1.25rem;
+        padding: 0.8rem 1rem;
+        border-bottom: 1px solid var(--line-2);
+      }
+      .opt:last-child {
+        border-bottom: 0;
+      }
+      @media (max-width: 46rem) {
+        .opt {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 0.25rem;
+        }
+      }
+      .opt-name {
+        font: 600 0.82rem/1.5 var(--mono);
+        color: var(--accent);
+        word-break: break-word;
+      }
+      .opt-type {
+        display: block;
+        font: 400 0.74rem/1.45 var(--mono);
+        color: var(--muted);
+        margin-top: 0.15rem;
+        white-space: normal;
+      }
+      .opt-body {
+        font-size: 0.9rem;
+        color: var(--ink-2);
+      }
+      .opt-body > :last-child {
+        margin-bottom: 0;
+      }
+      .opt-body p {
+        margin-bottom: 0.5rem;
+        max-width: none;
+      }
+
+      .anchor {
+        color: var(--muted);
+        text-decoration: none;
+        opacity: 0;
+        margin-left: 0.4rem;
+        font-weight: 400;
+      }
+      h2:hover .anchor,
+      h3:hover .anchor,
+      .anchor:focus-visible {
+        opacity: 1;
+      }
+
+      footer {
+        border-top: 1px solid var(--line);
+        margin-top: 4rem;
+        padding-top: 1.5rem;
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="mobile-bar">
+      <button
+        class="nav-toggle"
+        type="button"
+        id="nav-toggle"
+        aria-label="Open navigation"
+        aria-controls="site-rail"
+        aria-expanded="false"
+      >
+        <svg
+          class="icon icon-menu"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path
+            d="M4 7h16M4 12h16M4 17h16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+        </svg>
+        <svg
+          class="icon icon-close"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path
+            d="M6 6l12 12M18 6 6 18"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+        </svg>
+      </button>
+      <span class="bar-brand">audio-kit</span>
+    </header>
+    <div class="nav-scrim" id="nav-scrim"></div>
+
+    <button
+      class="theme-toggle"
+      type="button"
+      id="theme-toggle"
+      aria-label="Switch theme"
+    >
+      <svg
+        class="icon icon-moon"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path
+          d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linejoin="round"
+        />
+      </svg>
+      <svg
+        class="icon icon-sun"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <circle
+          cx="12"
+          cy="12"
+          r="4.2"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+        />
+        <g stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M12 2.6v2.2M12 19.2v2.2M4.2 12H2M22 12h-2.2" />
+          <path
+            d="M5.9 5.9 4.4 4.4M19.6 19.6l-1.5-1.5M18.1 5.9l1.5-1.5M4.4 19.6l1.5-1.5"
+          />
+        </g>
+      </svg>
+    </button>
+
+    <div class="shell">
+      <div class="rail" id="site-rail">
+        <div class="brand">
+          <span class="brand-mark">audio-kit</span>
+          <span class="brand-ver">1.0.0</span>
+        </div>
+        <p class="brand-sub">
+          Audio recording and playback for the browser — volume level, limits,
+          stored recordings and WAV export. Zero dependencies.
+        </p>
+
+        <details class="toc-shell" open>
+          <summary>Contents</summary>
+          <p class="toc-title">Contents</p>
+          <nav class="toc" aria-label="Table of contents">
+            <ol>
+              <li><a href="#install">Install</a></li>
+              <li><a href="#quick-start">Quick start</a></li>
+              <li><a href="#why">Why</a></li>
+              <li>
+                <a href="#recorder">Recorder</a>
+                <ol>
+                  <li><a href="#recorder-options">Options</a></li>
+                  <li><a href="#start">start</a></li>
+                  <li><a href="#active-recording">The active recording</a></li>
+                </ol>
+              </li>
+              <li>
+                <a href="#recording">Recording</a>
+                <ol>
+                  <li><a href="#recording-state">State</a></li>
+                  <li><a href="#pause-mute">Pause and mute</a></li>
+                  <li><a href="#stop-cancel">Stop and cancel</a></li>
+                  <li><a href="#file">file and afterFinish</a></li>
+                  <li><a href="#recording-subscribe">subscribe</a></li>
+                  <li><a href="#level">Volume level</a></li>
+                  <li><a href="#limits">Limits</a></li>
+                  <li><a href="#hidden-tabs">Hidden tabs</a></li>
+                </ol>
+              </li>
+              <li>
+                <a href="#saving">Saving recordings</a>
+                <ol>
+                  <li><a href="#saving-backend">To a backend</a></li>
+                  <li><a href="#saving-indexeddb">To IndexedDB</a></li>
+                </ol>
+              </li>
+              <li>
+                <a href="#player">Player</a>
+                <ol>
+                  <li><a href="#player-state">State</a></li>
+                  <li><a href="#play">play</a></li>
+                  <li><a href="#toggle">toggle, pause, resume, stop</a></li>
+                  <li><a href="#seek">seek</a></li>
+                  <li><a href="#loop">loop</a></li>
+                  <li><a href="#playback-finish">Wait for the end</a></li>
+                </ol>
+              </li>
+              <li><a href="#existing">Playing existing recordings</a></li>
+              <li><a href="#wav">WAV export</a></li>
+              <li>
+                <a href="#recipes">Recipes</a>
+                <ol>
+                  <li><a href="#recipe-react">React</a></li>
+                  <li><a href="#recipe-preact">Preact signals</a></li>
+                  <li><a href="#recipe-observable">Observable</a></li>
+                  <li><a href="#recipe-retry">Retry a failed save</a></li>
+                  <li><a href="#recipe-unmount">Stop when a list item is removed</a></li>
+                  <li><a href="#recipe-size">Size limit without accidental taps</a></li>
+                  <li><a href="#recipe-replace">Replace the current recording</a></li>
+                </ol>
+              </li>
+              <li>
+                <a href="#errors">Errors</a>
+                <ol>
+                  <li><a href="#playback-blocked">Blocked playback</a></li>
+                </ol>
+              </li>
+              <li>
+                <a href="#browser-support">Browser support</a>
+                <ol>
+                  <li><a href="#formats">Formats</a></li>
+                </ol>
+              </li>
+              <li><a href="#ssr">SSR</a></li>
+              <li><a href="#typescript">TypeScript</a></li>
+              <li><a href="#exports">Exports</a></li>
+            </ol>
+          </nav>
+        </details>
+      </div>
+
+      <main>
+        <header class="lede">
+          <h1>audio-kit</h1>
+          <p>
+            Audio recording and playback for the browser: record the microphone, watch the volume, play new or stored recordings and export them to WAV. No dependencies.
+          </p>
+          <p>
+            Built for voice notes, comments, interviews and forms with an audio answer. <code>recorder.start()</code> gives you a <a href="#recording">recording</a> that knows its own status, duration and volume, and hands over a <code>File</code> when it is done. A <a href="#player">player</a> plays that recording, or <a href="#existing">any stored one</a> by its id.
+          </p>
+          <p>
+            There are no events to wire up. Read the current state from getters, follow it with one <code>subscribe()</code>, and wait for the end with <code>await recording.afterFinish()</code>.
+          </p>
+          <div class="pitch">
+            <span>one subscription per object</span>
+            <span>pause, mute, limits</span>
+            <span>volume level</span>
+            <span>play by id</span>
+            <span>WAV export</span>
+            <span>SSR-safe</span>
+            <span>zero dependencies</span>
+          </div>
+        </header>
+
+        <section id="install">
+          <p class="eyebrow">Getting started</p>
+          <h2>
+            Install<a class="anchor" href="#install" aria-label="Link to Install">#</a>
+          </h2>
+          <div class="snippet">
+            <div class="snippet-head"><span class="snippet-lang">sh</span></div>
+            <pre><code data-lang="sh">npm i @dmytromykhailiuk/audio-kit</code></pre>
+          </div>
+          <div class="note">
+            <span class="note-label">Requirements</span>
+            <p>
+              None. No runtime dependencies and no framework — plain TypeScript on top of the browser's own <code>MediaRecorder</code> and <code>Audio</code>. Ships ESM and CJS with type declarations for both. Recording needs HTTPS or <code>localhost</code>; see <a href="#browser-support">browser support</a>.
+            </p>
+          </div>
+        </section>
+
+        <section id="quick-start">
+          <h2>
+            Quick start<a class="anchor" href="#quick-start" aria-label="Link to Quick start">#</a>
+          </h2>
+          <p>
+            Create a recorder, start a recording, draw it from one subscription and save the file when it is ready.
+          </p>
+          <div class="snippet">
+            <div class="snippet-head"><span class="snippet-lang">ts</span></div>
+            <pre><code data-lang="ts">import { createAudioPlayer, createAudioRecorder } from "@dmytromykhailiuk/audio-kit";
+
+const recorder = createAudioRecorder({ maxDuration: 120 });
+
+startButton.onclick = async () =&gt; {
+  const recording = await recorder.start(); // asks for the microphone
+
+  recording.subscribe(({ status, duration, muted, level }) =&gt; {
+    render(status, duration, muted, level);
+  });
+
+  stopButton.onclick = () =&gt; recording.stop();
+
+  const file = await recording.afterFinish(); // stop button, limit or lost microphone
+  if (file) await api.save(recording.id, file);
+};
+
+const player = createAudioPlayer({ load: (id) =&gt; api.getRecordingUrl(id) });
+playButton.onclick = () =&gt; player.toggle("note-1"); // play, pause, resume</code></pre>
+          </div>
+          <p>
+            Everything about a recording can also be read directly, at any moment:
+          </p>
+          <div class="snippet">
+            <div class="snippet-head"><span class="snippet-lang">ts</span></div>
+            <pre><code data-lang="ts">recording.status;    // "recording"
+recording.duration;  // 3.4 — seconds, without pauses
+recording.muted;     // false
+recording.level;     // 0.62 — volume from 0 to 1
+recording.completed; // false
+recording.file;      // null until the recording is completed</code></pre>
+          </div>
+          <p>
+            Times are in seconds and sizes in bytes throughout the library. <code>start()</code> rejects when the user denies the microphone; see <a href="#errors">errors</a>.
+          </p>
+        </section>
+
+        <section id="why">
+          <h2>
+            Why<a class="anchor" href="#why" aria-label="Link to Why">#</a>
+          </h2>
+          <p>
+            The browser can already record and play audio. What it leaves to you is everything around that:
+          </p>
+          <div class="opts">
+            <div class="opt">
+              <div class="opt-name">the file arrives late<span class="opt-type">MediaRecorder</span></div>
+              <div class="opt-body">
+                <p>The last data comes in an event after <code>stop()</code>, so every caller has to join the chunks and wait. Here <a href="#file"><code>afterFinish()</code></a> resolves with a ready <code>File</code>, immediately if the recording is already over.</p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">recordings end by themselves<span class="opt-type">limits, lost microphone</span></div>
+              <div class="opt-body">
+                <p>A limit is reached, or a headset is unplugged. All of these end the same way as a click on Stop, and <a href="#stop-cancel"><code>finishReason</code></a> says which one it was.</p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">the microphone stays on<span class="opt-type">cancelled start</span></div>
+              <div class="opt-body">
+                <p>The user leaves while the permission prompt is still open, then allows it. <a href="#active-recording"><code>recorder.stop()</code></a> covers that moment too: a stream that arrives late is closed at once.</p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">duration is Infinity<span class="opt-type">recorded files</span></div>
+              <div class="opt-body">
+                <p>Files written by <code>MediaRecorder</code> may carry no duration. The <a href="#play">player</a> takes it from the recording or measures it, so a progress bar works.</p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">things to clean up<span class="opt-type">streams, timers, object URLs</span></div>
+              <div class="opt-body">
+                <p>A finished recording and a stopped player hold no tracks, timers, listeners or object URLs. There is no <code>destroy()</code> to remember.</p>
+              </div>
+            </div>
+          </div>
+          <p>
+            There are no events to wire up. A recorder, a recording and a player each have getters for the current state and one <code>subscribe()</code> for all changes.
+          </p>
+        </section>
+
+        <section id="recorder">
+          <p class="eyebrow">Reference</p>
+          <h2>
+            Recorder<a class="anchor" href="#recorder" aria-label="Link to Recorder">#</a>
+          </h2>
+          <div class="snippet">
+            <div class="snippet-head"><span class="snippet-lang">ts</span></div>
+            <pre><code data-lang="ts">function createAudioRecorder(options?: AudioRecorderOptions): AudioRecorder;</code></pre>
+          </div>
+          <p>
+            Records the microphone, one recording at a time. Creating a recorder asks for nothing and touches no browser API; the microphone is opened by <a href="#start"><code>start()</code></a>. Make one and share it across the app.
+          </p>
+          <h3 id="recorder-options">
+            Options<a class="anchor" href="#recorder-options" aria-label="Link to Options">#</a>
+          </h3>
+          <div class="opts">
+            <div class="opt">
+              <div class="opt-name">maxDuration<span class="opt-type">number</span></div>
+              <div class="opt-body">
+                <p>Finish the recording after this many seconds of audio. Pauses do not count. No limit by default.</p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">maxSize<span class="opt-type">number</span></div>
+              <div class="opt-body">
+                <p>Finish the recording when it reaches this many bytes. A <a href="#limits">soft limit</a>. No limit by default.</p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">minDuration<span class="opt-type">number</span></div>
+              <div class="opt-body">
+                <p>Discard recordings shorter than this many seconds: they end as <code>"cancelled"</code> with no file. Defaults to <code>0</code>.</p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">pauseWhenHidden<span class="opt-type">boolean</span></div>
+              <div class="opt-body">
+                <p>Pause while the tab is <a href="#hidden-tabs">hidden</a> and continue when it is visible again. Defaults to <code>true</code>.</p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">mimeType<span class="opt-type">string | readonly string[]</span></div>
+              <div class="opt-body">
+                <p>Preferred formats, in order; the first one the browser supports is used. Replaces the <a href="#browser-support">default order</a>. If none is supported, the browser chooses.</p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">bitsPerSecond<span class="opt-type">number</span></div>
+              <div class="opt-body">
+                <p>Target audio bitrate. The browser chooses when omitted.</p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">constraints<span class="opt-type">MediaTrackConstraints</span></div>
+              <div class="opt-body">
+                <p>Passed to <code>getUserMedia</code> as the audio constraints: a device id, noise suppression, channel count.</p>
+              </div>
+            </div>
+          </div>
+          <div class="snippet">
+            <div class="snippet-head"><span class="snippet-lang">ts</span></div>
+            <pre><code data-lang="ts">const recorder = createAudioRecorder({
+  maxDuration: 5 * 60,
+  minDuration: 1,
+  bitsPerSecond: 64_000,
+  constraints: { noiseSuppression: true, echoCancellation: true },
+});</code></pre>
+          </div>
+          <p>
+            <code>maxDuration</code>, <code>maxSize</code> and <code>bitsPerSecond</code> must be positive finite numbers, and <code>minDuration</code> a finite number from 0. Anything else throws <code>INVALID_OPTION</code> right away.
+          </p>
+          <h3 id="start">
+            start<a class="anchor" href="#start" aria-label="Link to start">#</a>
+          </h3>
+          <div class="snippet">
+            <div class="snippet-head"><span class="snippet-lang">ts</span></div>
+            <pre><code data-lang="ts">start(options?: StartOptions): Promise&lt;Recording&gt;;</code></pre>
+          </div>
+          <p>
+            Asks for the microphone and resolves with a <a href="#recording"><code>Recording</code></a> that is already running. <code>StartOptions</code> has three optional fields: <code>id</code>, and <code>maxDuration</code> and <code>maxSize</code>, which override the recorder's own limits for this recording.
+          </p>
+          <div class="snippet">
+            <div class="snippet-head"><span class="snippet-lang">ts</span></div>
+            <pre><code data-lang="ts">const recording = await recorder.start({ id: "note-1", maxDuration: 30 });
+
+recording.id; // "note-1" — a random UUID when omitted</code></pre>
+          </div>
+          <div class="opts">
+            <div class="opt">
+              <div class="opt-name">called twice<span class="opt-type">same promise</span></div>
+              <div class="opt-body">
+                <p>A second <code>start()</code> while the first still waits for the microphone returns the same promise, so a double click is safe. Its options are ignored.</p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">already recording<span class="opt-type">INVALID_STATE</span></div>
+              <div class="opt-body">
+                <p>A new start never ends the active recording. Stop it first; see <a href="#recipe-replace">replace the current recording</a>.</p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">start fails<span class="opt-type">rejects</span></div>
+              <div class="opt-body">
+                <p>The microphone is released, <code>recorder.recording</code> stays <code>null</code> and <code>start()</code> can be called again. The <a href="#errors">error code</a> says why.</p>
+              </div>
+            </div>
+          </div>
+          <h3 id="active-recording">
+            The active recording<a class="anchor" href="#active-recording" aria-label="Link to The active recording">#</a>
+          </h3>
+          <div class="snippet">
+            <div class="snippet-head"><span class="snippet-lang">ts</span></div>
+            <pre><code data-lang="ts">readonly recording: Recording | null;
+stop(): Promise&lt;File | null&gt;;
+subscribe(listener: (recording: Recording | null) =&gt; void): Unsubscribe;</code></pre>
+          </div>
+          <p>
+            <code>recorder.recording</code> is the active recording, or <code>null</code>. It is set when the recording starts and cleared when it ends, so any part of the app can reach it without passing the object around.
+          </p>
+          <p>
+            <code>recorder.stop()</code> stops the active recording and resolves with its file. While <code>start()</code> still waits for permission it cancels that start instead: <code>start()</code> rejects with <code>ABORTED</code> and <code>stop()</code> resolves with <code>null</code>. With nothing to stop it also resolves with <code>null</code>, which makes it the one call you need when the user leaves the view.
+          </p>
+          <p>
+            <code>recorder.subscribe()</code> calls the listener immediately and then whenever a recording starts or ends. It does not report changes inside a recording; <a href="#recording-subscribe">subscribe to the recording</a> for those.
+          </p>
+          <div class="snippet">
+            <div class="snippet-head"><span class="snippet-lang">ts</span><span class="snippet-note">a “recording” badge in the header</span></div>
+            <pre><code data-lang="ts">recorder.subscribe((recording) =&gt; {
+  recordingBadge.hidden = recording === null;
+});</code></pre>
+          </div>
+        </section>
+
+        <section id="recording">
+          <h2>
+            Recording<a class="anchor" href="#recording" aria-label="Link to Recording">#</a>
+          </h2>
+          <p>
+            One recording, from the first audio to the finished file. You get it from <a href="#start"><code>recorder.start()</code></a> and can keep it as long as you like: after the end it still holds its <code>file</code>, <code>duration</code> and <code>finishReason</code>.
+          </p>
+          <h3 id="recording-state">
+            State<a class="anchor" href="#recording-state" aria-label="Link to State">#</a>
+          </h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Getter</th><th>Type</th><th>Meaning</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>id</code></td><td><code>string</code></td><td>From <code>StartOptions</code>, or a random UUID</td></tr>
+                <tr><td><code>status</code></td><td><code>RecordingStatus</code></td><td>See the table below</td></tr>
+                <tr><td><code>duration</code></td><td><code>number</code></td><td>Recorded seconds, without pauses</td></tr>
+                <tr><td><code>muted</code></td><td><code>boolean</code></td><td>Whether the microphone is muted</td></tr>
+                <tr><td><code>level</code></td><td><code>number</code></td><td><a href="#level">Volume</a> from 0 to 1; 0 while not recording</td></tr>
+                <tr><td><code>completed</code></td><td><code>boolean</code></td><td><code>true</code> exactly when <code>file</code> is not <code>null</code></td></tr>
+                <tr><td><code>file</code></td><td><code>File | null</code></td><td>The finished audio</td></tr>
+                <tr><td><code>finishReason</code></td><td><code>FinishReason | null</code></td><td>What ended the recording</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Status</th><th>Meaning</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>"recording"</code></td><td>Audio is being recorded</td></tr>
+                <tr><td><code>"paused"</code></td><td>Paused by <code>pause()</code> or by a hidden tab</td></tr>
+                <tr><td><code>"finishing"</code></td><td>Stopped; waiting for the browser to hand over the last data</td></tr>
+                <tr><td><code>"completed"</code></td><td>The file is ready</td></tr>
+                <tr><td><code>"cancelled"</code></td><td>Discarded by <code>cancel()</code>, or shorter than <code>minDuration</code></td></tr>
+                <tr><td><code>"failed"</code></td><td>The recording broke and left no audio</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Getters return the last measured value and change only together with a notification. While recording, <code>duration</code> and <code>level</code> are measured every 50 ms.
+          </p>
+          <h3 id="pause-mute">
+            Pause and mute<a class="anchor" href="#pause-mute" aria-label="Link to Pause and mute">#</a>
+          </h3>
+          <div class="snippet">
+            <div class="snippet-head"><span class="snippet-lang">ts</span></div>
+            <pre><code data-lang="ts">recording.pause();  // status "paused", the clock stops
+recording.resume(); // continues in the same file
+
+recording.mute();   // still recording: silence goes into the file
+recording.unmute();</code></pre>
+          </div>
+          <p>
+            A pause leaves no gap in the audio and does not count towards <code>duration</code> or <code>maxDuration</code>. Muting does not stop the clock. A call that makes no sense in the current status does nothing.
+          </p>
+          <h3 id="stop-cancel">
+            Stop and cancel<a class="anchor" href="#stop-cancel" aria-label="Link to Stop and cancel">#</a>
+          </h3>
+          <div class="snippet">
+            <div class="snippet-head"><span class="snippet-lang">ts</span></div>
+            <pre><code data-lang="ts">stop(): Promise&lt;File | null&gt;;
+cancel(): void;</code></pre>
+          </div>
+          <p>
+            <code>stop()</code> finishes the recording and returns the same result as <a href="#file"><code>afterFinish()</code></a>. Its promise may be ignored in a click handler. <code>cancel()</code> discards the audio and releases the microphone; it also works while the recording is <code>"finishing"</code>, and does nothing once it is over.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th><code>finishReason</code></th><th>What happened</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>"stopped"</code></td><td><code>stop()</code> was called</td></tr>
+                <tr><td><code>"max-duration"</code></td><td><code>maxDuration</code> was reached</td></tr>
+                <tr><td><code>"max-size"</code></td><td><code>maxSize</code> was reached</td></tr>
+                <tr><td><code>"interrupted"</code></td><td>The microphone disappeared or the browser stopped recording</td></tr>
+                <tr><td><code>null</code></td><td>Still running, or cancelled with <code>cancel()</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            An interrupted recording keeps what was recorded: if there is any audio, it ends as <code>"completed"</code>. After an interruption the library waits at most 1 second for the last data.
+          </p>
+          <p>
+            A recording that is too short is <code>"cancelled"</code> but keeps its <code>finishReason</code>, so you can tell it from a deliberate <code>cancel()</code>.
+          </p>
+          <h3 id="file">
+            file and afterFinish<a class="anchor" href="#file" aria-label="Link to file and afterFinish">#</a>
+          </h3>
+          <div class="snippet">
+            <div class="snippet-head"><span class="snippet-lang">ts</span></div>
+            <pre><code data-lang="ts">afterFinish(): Promise&lt;File | null&gt;;</code></pre>
+          </div>
+          <p>
+            Resolves when the recording is over, whatever ended it. If it is already over, it resolves immediately, so it does not matter when you call it.
+          </p>
+          <div class="opts">
+            <div class="opt">
+              <div class="opt-name">File<span class="opt-type">completed</span></div>
+              <div class="opt-body">
+                <p>The audio, named <code>&lt;id&gt;.&lt;extension&gt;</code>: <code>webm</code>, <code>m4a</code>, <code>ogg</code>, <code>wav</code>, <code>aac</code> or <code>mp3</code>, depending on the format the browser recorded. An unknown format gets <code>webm</code>.</p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">null<span class="opt-type">cancelled</span></div>
+              <div class="opt-body">
+                <p>Discarded, or shorter than <code>minDuration</code>.</p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">rejects<span class="opt-type">failed</span></div>
+              <div class="opt-body">
+                <p><code>RECORDING_FAILED</code>: the recording broke before any audio was collected.</p>
+              </div>
+            </div>
+          </div>
+          <p>
+            Resources are released and all fields are filled in before anyone is notified, and <code>recorder.recording</code> is already <code>null</code>. A new <code>start()</code> right after <code>afterFinish()</code>, or inside a listener, works.
+          </p>
+          <h3 id="recording-subscribe">
+            subscribe<a class="anchor" href="#recording-subscribe" aria-label="Link to subscribe">#</a>
+          </h3>
+          <div class="snippet">
+            <div class="snippet-head"><span class="snippet-lang">ts</span></div>
+            <pre><code data-lang="ts">subscribe(listener: (recording: Recording) =&gt; void): Unsubscribe;</code></pre>
+          </div>
+          <p>
+            Calls the listener immediately and then on every change, passing the recording itself. One subscription can draw the whole interface:
+          </p>
+          <div class="snippet">
+            <div class="snippet-head"><span class="snippet-lang">ts</span></div>
+            <pre><code data-lang="ts">const unsubscribe = recording.subscribe(({ status, duration, level }) =&gt; {
+  timer.textContent = `${duration.toFixed(1)} s`;
+  meter.value = level;
+  pauseButton.textContent = status === "paused" ? "Resume" : "Pause";
+});</code></pre>
+          </div>
+          <div class="note warn">
+            <span class="note-label">Up to 20 calls per second</span>
+            <p>
+              While recording, the listener runs on every 50 ms tick, because <code>duration</code> and <code>level</code> change all the time. Keep it light: update the DOM directly, and do not send requests or re-render a large tree from it.
+            </p>
+          </div>
+          <div class="opts">
+            <div class="opt">
+              <div class="opt-name">a listener that throws<span class="opt-type">contained</span></div>
+              <div class="opt-body">
+                <p>The error, or a rejected promise the listener returns, goes to the console with the <code>[audio-kit]</code> prefix. Other listeners and the recording carry on.</p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">after the end<span class="opt-type">cleared</span></div>
+              <div class="opt-body">
+                <p>Listeners are dropped after the final notification. Subscribing to a finished recording calls the listener once.</p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">the same listener twice<span class="opt-type">two subscriptions</span></div>
+              <div class="opt-body">
+                <p>Each returned function removes its own subscription; calling it again does nothing.</p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">methods without this<span class="opt-type">supported</span></div>
+              <div class="opt-body">
+                <p><code>const { stop, subscribe } = recording</code> works, for the recorder and the player as well.</p>
+              </div>
+            </div>
+          </div>
+          <h3 id="level">
+            Volume level<a class="anchor" href="#level" aria-label="Link to Volume level">#</a>
+          </h3>
+          <p>
+            <code>level</code> is the loudness of the last moment on a decibel scale: <code>0</code> is −60 dB or quieter, <code>1</code> is full scale. That follows hearing better than raw amplitude, so it can go straight into a meter. It is <code>0</code> while the recording is paused, muted or over.
+          </p>
+          <p>
+            The analyser behind it starts with the first <code>subscribe()</code> or the first read of <code>level</code>, and is closed with the recording. Code that only calls <code>afterFinish()</code> does not pay for it. If the browser refuses to create an <code>AudioContext</code>, <code>level</code> stays <code>0</code> and the recording is not affected.
+          </p>
+          <h3 id="limits">
+            Limits<a class="anchor" href="#limits" aria-label="Link to Limits">#</a>
+          </h3>
+          <div class="snippet">
+            <div class="snippet-head"><span class="snippet-lang">ts</span></div>
+            <pre><code data-lang="ts">const recorder = createAudioRecorder({ maxDuration: 120, maxSize: 10_000_000 });
+
+const recording = await recorder.start({ maxDuration: 30 }); // only this one
+const file = await recording.afterFinish();
+
+if (recording.finishReason === "max-duration") showLimitMessage();</code></pre>
+          </div>
+          <p>
+            Reaching a limit finishes the recording normally: the file is kept.
+          </p>
+          <div class="note">
+            <span class="note-label">maxSize is a soft limit</span>
+            <p>
+              The size is checked once per second, when the browser delivers the next piece, so the file may exceed <code>maxSize</code> by about one second of audio. If a server enforces a hard limit, leave some room. Recording in pieces also means the file may carry no duration; the <a href="#play">player</a> handles that.
+            </p>
+          </div>
+          <h3 id="hidden-tabs">
+            Hidden tabs<a class="anchor" href="#hidden-tabs" aria-label="Link to Hidden tabs">#</a>
+          </h3>
+          <p>
+            By default a recording pauses when its tab is hidden and continues when the tab is visible again. Only an automatic pause is resumed automatically: if the user has paused the recording, it stays paused. A recording that starts in an already hidden tab starts paused.
+          </p>
+          <p>
+            With <code>pauseWhenHidden: false</code> the recording goes on in the background. Browsers slow down timers there, so <code>maxDuration</code> may fire up to about 1 second late, and iOS turns the microphone off anyway.
+          </p>
+        </section>
+
+        <section id="saving">
+          <p class="eyebrow">Guide</p>
+          <h2>
+            Saving recordings<a class="anchor" href="#saving" aria-label="Link to Saving recordings">#</a>
+          </h2>
+          <p>
+            The library does not store anything. <code>afterFinish()</code> gives you a standard <code>File</code>, which can go into a request, IndexedDB or any other storage as it is.
+          </p>
+          <h3 id="saving-backend">
+            To a backend<a class="anchor" href="#saving-backend" aria-label="Link to To a backend">#</a>
+          </h3>
+          <div class="snippet">
+            <div class="snippet-head"><span class="snippet-lang">ts</span><span class="snippet-note">one place that saves every recording</span></div>
+            <pre><code data-lang="ts">const startRecording = async () =&gt; {
+  const recording = await recorder.start();
+  recording.afterFinish().then((file) =&gt; {
+    if (file) return upload(recording.id, file);
+  }).catch(showError);
+  return recording;
+};
+
+const upload = async (id: string, file: File) =&gt; {
+  const body = new FormData();
+  body.append("audio", file); // the file name is already set
+  const response = await fetch(`/api/recordings/${id}`, { method: "POST", body });
+  if (!response.ok) throw new Error(`Upload failed: ${response.status}`);
+};</code></pre>
+          </div>
+          <p>
+            Because <code>afterFinish()</code> covers every ending, this also saves recordings that hit a limit or lost the microphone.
+          </p>
+          <h3 id="saving-indexeddb">
+            To IndexedDB<a class="anchor" href="#saving-indexeddb" aria-label="Link to To IndexedDB">#</a>
+          </h3>
+          <div class="snippet">
+            <div class="snippet-head"><span class="snippet-lang">ts</span><span class="snippet-note">no library needed</span></div>
+            <pre><code data-lang="ts">const database = new Promise&lt;IDBDatabase&gt;((resolve, reject) =&gt; {
+  const request = indexedDB.open("recordings", 1);
+  request.onupgradeneeded = () =&gt; request.result.createObjectStore("files");
+  request.onsuccess = () =&gt; resolve(request.result);
+  request.onerror = () =&gt; reject(request.error);
+});
+
+const saveFile = async (id: string, file: File): Promise&lt;void&gt; =&gt; {
+  const transaction = (await database).transaction("files", "readwrite");
+  transaction.objectStore("files").put(file, id);
+  return new Promise((resolve, reject) =&gt; {
+    transaction.oncomplete = () =&gt; resolve();
+    transaction.onabort = () =&gt; reject(transaction.error);
+  });
+};
+
+const findFile = async (id: string): Promise&lt;File | undefined&gt; =&gt; {
+  const request = (await database).transaction("files").objectStore("files").get(id);
+  return new Promise((resolve, reject) =&gt; {
+    request.onsuccess = () =&gt; resolve(request.result);
+    request.onerror = () =&gt; reject(request.error);
+  });
+};
+
+const file = await recording.afterFinish();
+if (file) await saveFile(recording.id, file);
+
+const player = createAudioPlayer({ load: findFile });
+await player.play(recording.id);</code></pre>
+          </div>
+        </section>
+
+        <section id="player">
+          <p class="eyebrow">Reference</p>
+          <h2>
+            Player<a class="anchor" href="#player" aria-label="Link to Player">#</a>
+          </h2>
+          <div class="snippet">
+            <div class="snippet-head"><span class="snippet-lang">ts</span></div>
+            <pre><code data-lang="ts">function createAudioPlayer(options?: AudioPlayerOptions): AudioPlayer;</code></pre>
+          </div>
+          <p>
+            Plays one sound at a time. One player is enough for a whole list: starting another sound replaces the current one. The only option, <code>load</code>, finds <a href="#existing">existing recordings</a> by id.
+          </p>
+          <h3 id="player-state">
+            State<a class="anchor" href="#player-state" aria-label="Link to State">#</a>
+          </h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Getter</th><th>Type</th><th>Meaning</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>status</code></td><td><code>PlayerStatus</code></td><td><code>"idle"</code>, <code>"loading"</code>, <code>"playing"</code>, <code>"paused"</code> or <code>"error"</code></td></tr>
+                <tr><td><code>id</code></td><td><code>string | null</code></td><td>What is loaded; <code>null</code> when idle or when a <code>Blob</code> has no id</td></tr>
+                <tr><td><code>currentTime</code></td><td><code>number</code></td><td>Position in seconds</td></tr>
+                <tr><td><code>duration</code></td><td><code>number | null</code></td><td>Length in seconds, or <code>null</code> while unknown</td></tr>
+                <tr><td><code>progress</code></td><td><code>number</code></td><td>From 0 to 1; 0 while the duration is unknown</td></tr>
+                <tr><td><code>error</code></td><td><code>AudioKitError | null</code></td><td>The last failure, until the next action</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <code>player.subscribe(listener)</code> calls the listener immediately and on every change, and follows the same <a href="#recording-subscribe">rules</a> as a recording. Subscriptions stay for the life of the player. <code>currentTime</code> and <code>progress</code> move with the browser's own <code>timeupdate</code> event. Pausing from a headset or media keys changes the status too.
+          </p>
+          <h3 id="play">
+            play<a class="anchor" href="#play" aria-label="Link to play">#</a>
+          </h3>
+          <div class="snippet">
+            <div class="snippet-head"><span class="snippet-lang">ts</span></div>
+            <pre><code data-lang="ts">play(source: AudioSource, options?: PlayOptions): Promise&lt;Playback&gt;;</code></pre>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Source</th><th>What is played</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>Recording</code></td><td>Its <code>file</code>. Rejects with <code>INVALID_STATE</code> until the recording is completed</td></tr>
+                <tr><td><code>Blob</code> or <code>File</code></td><td>The data itself</td></tr>
+                <tr><td><code>string</code></td><td>Whatever <a href="#existing"><code>load</code></a> returns for it; without <code>load</code>, the string is a URL</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="snippet">
+            <div class="snippet-head"><span class="snippet-lang">ts</span></div>
+            <pre><code data-lang="ts">await recording.stop();
+if (recording.completed) await player.play(recording);
+
+await player.play(file, { id: "preview" });
+await player.play("https://example.com/intro.mp3"); // a player without load</code></pre>
+          </div>
+          <p>
+            Always plays from the beginning and resolves when the sound has started. If it is stopped or replaced before that, it still resolves, and its <a href="#playback-finish"><code>afterFinish()</code></a> gives <code>"stopped"</code>.
+          </p>
+          <div class="opts">
+            <div class="opt">
+              <div class="opt-name">id<span class="opt-type">string</span></div>
+              <div class="opt-body">
+                <p>The value of <code>player.id</code>. By default the recording's id or the string itself.</p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">loop<span class="opt-type">boolean</span></div>
+              <div class="opt-body">
+                <p>Repeat until stopped. Defaults to <code>false</code>.</p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">duration<span class="opt-type">number</span></div>
+              <div class="opt-body">
+                <p>The length in seconds, if you know it. Recordings bring their own.</p>
+              </div>
+            </div>
+          </div>
+          <div class="note">
+            <span class="note-label">Files without a duration</span>
+            <p>
+              If the browser reports <code>Infinity</code> and the length is not known, the player seeks to the end to measure it, then returns to the start. If that takes longer than 1 second, it plays anyway with <code>duration: null</code> and <code>progress: 0</code>. Storing <code>recording.duration</code> next to the file and passing it as <code>duration</code> avoids the wait.
+            </p>
+          </div>
+          <h3 id="toggle">
+            toggle, pause, resume, stop<a class="anchor" href="#toggle" aria-label="Link to toggle, pause, resume, stop">#</a>
+          </h3>
+          <div class="snippet">
+            <div class="snippet-head"><span class="snippet-lang">ts</span></div>
+            <pre><code data-lang="ts">toggle(source: AudioSource, options?: PlayOptions): Promise&lt;void&gt;;
+pause(): void;
+resume(): Promise&lt;void&gt;;
+stop(): void;</code></pre>
+          </div>
+          <p>
+            <code>toggle()</code> is the whole logic of a play button:
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>The source is</th><th>toggle does</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>playing</td><td>pauses it</td></tr>
+                <tr><td>paused</td><td>resumes it</td></tr>
+                <tr><td>loading</td><td>stops it</td></tr>
+                <tr><td>anything else</td><td>plays it from the beginning</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Sources are the same when their ids match; without an id, when they are the same object. <code>pause()</code> while loading acts as <code>stop()</code>. <code>stop()</code> returns the player to <code>"idle"</code> and releases the audio.
+          </p>
+          <div class="snippet">
+            <div class="snippet-head"><span class="snippet-lang">ts</span><span class="snippet-note">one button per list item</span></div>
+            <pre><code data-lang="ts">button.onclick = () =&gt; player.toggle(item.id);
+
+player.subscribe(({ id, status, progress }) =&gt; {
+  const active = id === item.id;
+  button.textContent = active &amp;&amp; status === "playing" ? "Pause" : "Play";
+  bar.style.width = `${active ? progress * 100 : 0}%`;
+});</code></pre>
+          </div>
+          <h3 id="seek">
+            seek<a class="anchor" href="#seek" aria-label="Link to seek">#</a>
+          </h3>
+          <div class="snippet">
+            <div class="snippet-head"><span class="snippet-lang">ts</span></div>
+            <pre><code data-lang="ts">slider.oninput = () =&gt; {
+  if (player.duration !== null) player.seek(Number(slider.value) * player.duration);
+};</code></pre>
+          </div>
+          <p>
+            Moves to a position in seconds, limited to 0…<code>duration</code>. Works while playing or paused, and does nothing otherwise.
+          </p>
+          <h3 id="loop">
+            loop<a class="anchor" href="#loop" aria-label="Link to loop">#</a>
+          </h3>
+          <div class="snippet">
+            <div class="snippet-head"><span class="snippet-lang">ts</span></div>
+            <pre><code data-lang="ts">await player.play("rain", { loop: true });
+
+player.stop(); // the only way a loop ends</code></pre>
+          </div>
+          <h3 id="playback-finish">
+            Wait for the end<a class="anchor" href="#playback-finish" aria-label="Link to Wait for the end">#</a>
+          </h3>
+          <div class="snippet">
+            <div class="snippet-head"><span class="snippet-lang">ts</span><span class="snippet-note">play several recordings in a row</span></div>
+            <pre><code data-lang="ts">for (const id of ids) {
+  const playback = await player.play(id);
+  if ((await playback.afterFinish()) === "stopped") break;
+}</code></pre>
+          </div>
+          <p>
+            <code>play()</code> resolves with a <code>Playback</code>: its <code>id</code> and <code>afterFinish()</code>. That promise resolves with <code>"ended"</code> when the sound reaches its end, with <code>"stopped"</code> when it is stopped or replaced, and rejects if playback breaks midway. Controls live on the player, not on the playback.
+          </p>
+        </section>
+
+        <section id="existing">
+          <h2>
+            Playing existing recordings<a class="anchor" href="#existing" aria-label="Link to Playing existing recordings">#</a>
+          </h2>
+          <div class="snippet">
+            <div class="snippet-head"><span class="snippet-lang">ts</span></div>
+            <pre><code data-lang="ts">load?: (id: string) =&gt; LoadedAudio | Promise&lt;LoadedAudio&gt;;</code></pre>
+          </div>
+          <p>
+            Give the player a <code>load</code> function and play recordings by id. It may return a <code>Blob</code>, a <code>File</code> or a URL, directly or as a promise, so the same player works with a backend, IndexedDB or a cache:
+          </p>
+          <div class="snippet">
+            <div class="snippet-head"><span class="snippet-lang">ts</span></div>
+            <pre><code data-lang="ts">const player = createAudioPlayer({
+  load: async (id) =&gt; (await findFile(id)) ?? api.getRecordingUrl(id),
+});
+
+await player.play("note-1"); // local copy first, then the backend</code></pre>
+          </div>
+          <div class="opts">
+            <div class="opt">
+              <div class="opt-name">every string<span class="opt-type">goes through load</span></div>
+              <div class="opt-body">
+                <p>With <code>load</code> set, a URL passed to <code>play()</code> is treated as an id too. A <code>Blob</code> or a <code>Recording</code> never goes through <code>load</code>.</p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">nothing found<span class="opt-type">LOAD_FAILED</span></div>
+              <div class="opt-body">
+                <p>An empty result (<code>null</code>, <code>undefined</code>, <code>""</code>) or an error thrown by <code>load</code>. The original error is in <code>cause</code>, and <code>player.id</code> still says which item failed.</p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">changed their mind<span class="opt-type">ignored</span></div>
+              <div class="opt-body">
+                <p>If another sound is started or the player is stopped before <code>load</code> finishes, its result is dropped.</p>
+              </div>
+            </div>
+          </div>
+          <p>
+            <code>load</code> runs on every play; the player does not cache. Object URLs for blobs are created and revoked for you.
+          </p>
+        </section>
+
+        <section id="wav">
+          <h2>
+            WAV export<a class="anchor" href="#wav" aria-label="Link to WAV export">#</a>
+          </h2>
+          <div class="snippet">
+            <div class="snippet-head"><span class="snippet-lang">ts</span></div>
+            <pre><code data-lang="ts">function toWav(source: Blob | Recording, options?: ToWavOptions): Promise&lt;Blob&gt;;</code></pre>
+          </div>
+          <p>
+            Browsers record compressed formats, and not the same ones. <code>toWav()</code> decodes the audio and writes a 16-bit PCM WAV, which practically every player and speech service accepts. All channels are kept.
+          </p>
+          <div class="snippet">
+            <div class="snippet-head"><span class="snippet-lang">ts</span><span class="snippet-note">download a recording as WAV</span></div>
+            <pre><code data-lang="ts">const wav = await toWav(recording, { sampleRate: 16_000 });
+
+const link = document.createElement("a");
+link.href = URL.createObjectURL(wav);
+link.download = `${recording.id}.wav`;
+link.click();
+URL.revokeObjectURL(link.href);</code></pre>
+          </div>
+          <p>
+            <code>sampleRate</code> defaults to <code>44100</code>. The source can be a completed <code>Recording</code> or any <code>Blob</code> the browser can decode. The result is a <code>Blob</code> of type <code>audio/wav</code>.
+          </p>
+          <div class="note warn">
+            <span class="note-label">Memory</span>
+            <p>
+              The whole decoded audio is held in memory. One minute of mono at 44 100 Hz is about 5 MB of WAV, plus twice that for the decoded samples while converting. For long recordings use a lower <code>sampleRate</code> or convert on a server.
+            </p>
+          </div>
+        </section>
+
+        <section id="recipes">
+          <p class="eyebrow">Guide</p>
+          <h2>
+            Recipes<a class="anchor" href="#recipes" aria-label="Link to Recipes">#</a>
+          </h2>
+          <h3 id="recipe-react">
+            React<a class="anchor" href="#recipe-react" aria-label="Link to React">#</a>
+          </h3>
+          <p>
+            Getters are stable between notifications and methods work without <code>this</code>, which is what <code>useSyncExternalStore</code> needs. Read one plain value per call: the player object itself never changes, so returning it would not trigger a render.
+          </p>
+          <div class="snippet">
+            <div class="snippet-head"><span class="snippet-lang">tsx</span></div>
+            <pre><code data-lang="tsx">import { type AudioPlayer, createAudioPlayer } from "@dmytromykhailiuk/audio-kit";
+import { useSyncExternalStore } from "react";
+
+const player = createAudioPlayer({ load: (id) =&gt; api.getRecordingUrl(id) });
+
+const usePlayer = &lt;T extends string | number | boolean | null&gt;(
+  read: (player: AudioPlayer) =&gt; T,
+): T =&gt; {
+  const getSnapshot = () =&gt; read(player);
+  return useSyncExternalStore(player.subscribe, getSnapshot, getSnapshot);
+};
+
+export function PlayButton({ id }: { id: string }) {
+  const isPlaying = usePlayer((player) =&gt; player.id === id &amp;&amp; player.status === "playing");
+  const progress = usePlayer((player) =&gt; (player.id === id ? player.progress : 0));
+
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; player.toggle(id)}&gt;{isPlaying ? "Pause" : "Play"}&lt;/button&gt;
+      &lt;progress value={progress} /&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+          </div>
+          <p>
+            The same works for a recording. To avoid 20 renders per second, read a rounded value such as <code>Math.floor(recording.duration)</code>.
+          </p>
+          <h3 id="recipe-preact">
+            Preact signals<a class="anchor" href="#recipe-preact" aria-label="Link to Preact signals">#</a>
+          </h3>
+          <p>
+            Copy the state into signals once and bind them directly in JSX. Components mount once and never re-render.
+          </p>
+          <div class="snippet">
+            <div class="snippet-head"><span class="snippet-lang">tsx</span></div>
+            <pre><code data-lang="tsx">import { createAudioPlayer } from "@dmytromykhailiuk/audio-kit";
+import { batch, signal, useComputed } from "@preact/signals";
+
+const player = createAudioPlayer({ load: (id) =&gt; api.getRecordingUrl(id) });
+
+const playingId = signal&lt;string | null&gt;(null);
+const activeId = signal&lt;string | null&gt;(null);
+const progress = signal(0);
+
+player.subscribe((player) =&gt; {
+  batch(() =&gt; {
+    activeId.value = player.id;
+    playingId.value = player.status === "playing" ? player.id : null;
+    progress.value = player.progress;
+  });
+});
+
+export function PlayButton({ id }: { id: string }) {
+  const label = useComputed(() =&gt; (playingId.value === id ? "Pause" : "Play"));
+  const position = useComputed(() =&gt; (activeId.value === id ? progress.value : 0));
+
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; player.toggle(id)}&gt;{label}&lt;/button&gt;
+      &lt;progress value={position} /&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+          </div>
+          <h3 id="recipe-observable">
+            Observable<a class="anchor" href="#recipe-observable" aria-label="Link to Observable">#</a>
+          </h3>
+          <p>
+            <code>subscribe()</code> returns its own cleanup function, so one line wraps the recorder, a recording or the player for <code>rxjs</code> 7:
+          </p>
+          <div class="snippet">
+            <div class="snippet-head"><span class="snippet-lang">ts</span></div>
+            <pre><code data-lang="ts">import type { Unsubscribe } from "@dmytromykhailiuk/audio-kit";
+import { Observable, distinctUntilChanged, map } from "rxjs";
+
+const toObservable = &lt;T&gt;(source: {
+  subscribe(listener: (value: T) =&gt; void): Unsubscribe;
+}) =&gt; new Observable&lt;T&gt;((subscriber) =&gt; source.subscribe((value) =&gt; subscriber.next(value)));
+
+const status$ = toObservable(player).pipe(
+  map(({ status }) =&gt; status),
+  distinctUntilChanged(),
+);</code></pre>
+          </div>
+          <p>
+            Every value is the same live object, so <code>map</code> to the fields you need before comparing. The observable does not complete by itself.
+          </p>
+          <h3 id="recipe-retry">
+            Retry a failed save<a class="anchor" href="#recipe-retry" aria-label="Link to Retry a failed save">#</a>
+          </h3>
+          <p>
+            The file stays in <code>recording.file</code> and in your variable, so a failed upload can simply be repeated:
+          </p>
+          <div class="snippet">
+            <div class="snippet-head"><span class="snippet-lang">ts</span></div>
+            <pre><code data-lang="ts">const saveWithRetry = async (id: string, file: File, attempts = 5) =&gt; {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await api.save(id, file);
+    } catch (error) {
+      if (attempt === attempts) throw error;
+      await new Promise((resolve) =&gt; setTimeout(resolve, 1000 * 2 ** attempt));
+    }
+  }
+};
+
+const file = await recording.afterFinish();
+if (file) await saveWithRetry(recording.id, file);</code></pre>
+          </div>
+          <p>
+            That lasts only while the page is open. To survive a reload, <a href="#saving-indexeddb">save to IndexedDB</a> first and delete the copy after the upload.
+          </p>
+          <h3 id="recipe-unmount">
+            Stop when a list item is removed<a class="anchor" href="#recipe-unmount" aria-label="Link to Stop when a list item is removed">#</a>
+          </h3>
+          <p>
+            The player is shared, so an item should stop only its own sound:
+          </p>
+          <div class="snippet">
+            <div class="snippet-head"><span class="snippet-lang">ts</span></div>
+            <pre><code data-lang="ts">const onItemRemoved = (item: { id: string }) =&gt; {
+  if (player.id === item.id) player.stop();
+};</code></pre>
+          </div>
+          <p>
+            When the user leaves the whole view, <code>recorder.stop()</code> and <code>player.stop()</code> release everything.
+          </p>
+          <h3 id="recipe-size">
+            Size limit without accidental taps<a class="anchor" href="#recipe-size" aria-label="Link to Size limit without accidental taps">#</a>
+          </h3>
+          <div class="snippet">
+            <div class="snippet-head"><span class="snippet-lang">ts</span></div>
+            <pre><code data-lang="ts">const recorder = createAudioRecorder({
+  maxSize: 19_000_000, // the server accepts 20 MB
+  minDuration: 1,      // shorter recordings are discarded
+});
+
+const recording = await recorder.start();
+const file = await recording.afterFinish();
+
+if (file) await api.save(recording.id, file);
+else if (recording.finishReason === "stopped") showHint("Hold on a little longer");</code></pre>
+          </div>
+          <h3 id="recipe-replace">
+            Replace the current recording<a class="anchor" href="#recipe-replace" aria-label="Link to Replace the current recording">#</a>
+          </h3>
+          <p>
+            <code>start()</code> never ends an active recording for you. Stop it to keep the audio, or cancel it to throw the audio away:
+          </p>
+          <div class="snippet">
+            <div class="snippet-head"><span class="snippet-lang">ts</span></div>
+            <pre><code data-lang="ts">const startNext = async () =&gt; {
+  await recorder.stop().catch(() =&gt; null); // a broken recording must not block the next one
+  return recorder.start();
+};
+
+const startOver = () =&gt; {
+  recorder.recording?.cancel();
+  return recorder.start();
+};</code></pre>
+          </div>
+        </section>
+
+        <section id="errors">
+          <p class="eyebrow">Reference</p>
+          <h2>
+            Errors<a class="anchor" href="#errors" aria-label="Link to Errors">#</a>
+          </h2>
+          <p>
+            Everything the library reports is an <code>AudioKitError</code>. Branch on <code>code</code>; the <code>message</code> is for logs, and <code>cause</code> holds the original browser error when there is one.
+          </p>
+          <div class="snippet">
+            <div class="snippet-head"><span class="snippet-lang">ts</span></div>
+            <pre><code data-lang="ts">import { AudioKitError } from "@dmytromykhailiuk/audio-kit";
+
+try {
+  await recorder.start();
+} catch (error) {
+  if (!(error instanceof AudioKitError)) throw error;
+  if (error.code === "PERMISSION_DENIED") showMicrophoneHelp();
+  else if (error.code !== "ABORTED") showError(error);
+}</code></pre>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Code</th><th>When</th><th>Where</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>UNSUPPORTED</code></td><td>The browser API is missing; for recording, also on a page without HTTPS</td><td><code>start</code>, <code>play</code>, <code>toWav</code></td></tr>
+                <tr><td><code>INVALID_OPTION</code></td><td>A limit, bitrate or sample rate is not a valid number</td><td><code>createAudioRecorder</code>, <code>start</code>, <code>toWav</code></td></tr>
+                <tr><td><code>INVALID_STATE</code></td><td>A recording is already active, or is not completed yet</td><td><code>start</code>, <code>play</code>, <code>toWav</code></td></tr>
+                <tr><td><code>ABORTED</code></td><td><code>recorder.stop()</code> was called before the recording started</td><td><code>start</code></td></tr>
+                <tr><td><code>PERMISSION_DENIED</code></td><td>The user or the browser denied the microphone</td><td><code>start</code></td></tr>
+                <tr><td><code>MICROPHONE_NOT_FOUND</code></td><td>No microphone, or none that matches <code>constraints</code></td><td><code>start</code></td></tr>
+                <tr><td><code>MICROPHONE_UNAVAILABLE</code></td><td>The microphone could not be opened, for example because it is busy</td><td><code>start</code></td></tr>
+                <tr><td><code>RECORDING_FAILED</code></td><td>The recording could not start, or ended without any audio</td><td><code>start</code>, <code>stop</code>, <code>afterFinish</code></td></tr>
+                <tr><td><code>LOAD_FAILED</code></td><td><code>load</code> failed or found nothing</td><td><code>play</code>, <code>toggle</code></td></tr>
+                <tr><td><code>PLAYBACK_BLOCKED</code></td><td>The browser wants a user gesture before playing</td><td><code>play</code>, <code>toggle</code>, <code>resume</code></td></tr>
+                <tr><td><code>PLAYBACK_FAILED</code></td><td>The audio is broken, unreachable or in an unsupported format</td><td><code>play</code>, <code>toggle</code>, <code>resume</code>, <code>Playback.afterFinish</code></td></tr>
+                <tr><td><code>CONVERSION_FAILED</code></td><td>The audio could not be decoded</td><td><code>toWav</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <code>createAudioRecorder()</code> throws; everything else rejects. <code>toggle()</code> can reject with any error of <code>play()</code>.
+          </p>
+          <div class="note">
+            <span class="note-label">Which promises may be ignored</span>
+            <p>
+              <code>stop()</code>, <code>play()</code>, <code>toggle()</code>, <code>resume()</code> and <code>Playback.afterFinish()</code> never cause an unhandled rejection by themselves, so they are safe in click handlers; playback errors are also in <code>player.error</code>. <code>recorder.start()</code>, <code>recording.afterFinish()</code> and <code>toWav()</code> do: handle their errors.
+            </p>
+          </div>
+          <h3 id="playback-blocked">
+            Blocked playback<a class="anchor" href="#playback-blocked" aria-label="Link to Blocked playback">#</a>
+          </h3>
+          <p>
+            <code>PLAYBACK_BLOCKED</code> is not final. The sound stays loaded with the status <code>"paused"</code>, so <code>resume()</code>, or <code>toggle()</code> with the same source, continues from the next click.
+          </p>
+        </section>
+
+        <section id="browser-support">
+          <h2>
+            Browser support<a class="anchor" href="#browser-support" aria-label="Link to Browser support">#</a>
+          </h2>
+          <div class="snippet">
+            <div class="snippet-head"><span class="snippet-lang">ts</span></div>
+            <pre><code data-lang="ts">import { isRecordingSupported } from "@dmytromykhailiuk/audio-kit";
+
+recordButton.hidden = !isRecordingSupported();</code></pre>
+          </div>
+          <p>
+            <code>isRecordingSupported()</code> checks that the recording APIs exist. It does not ask for permission or look for a microphone.
+          </p>
+          <div class="opts">
+            <div class="opt">
+              <div class="opt-name">browsers<span class="opt-type">Safari 15.4+</span></div>
+              <div class="opt-body">
+                <p>Current Chrome, Edge, Firefox and Safari. The oldest supported Safari is 15.4, because default ids come from <code>crypto.randomUUID()</code>.</p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">secure page<span class="opt-type">HTTPS or localhost</span></div>
+              <div class="opt-body">
+                <p>Browsers hide the microphone API on plain HTTP pages, so recording is reported as unsupported there.</p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">user gesture<span class="opt-type">playback</span></div>
+              <div class="opt-body">
+                <p>Browsers may block sound that does not start from a click. Call <code>play()</code> or <code>toggle()</code> directly in the handler. In Safari a slow <code>load</code> can still end in <a href="#playback-blocked"><code>PLAYBACK_BLOCKED</code></a>.</p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">iOS<span class="opt-type">microphone</span></div>
+              <div class="opt-body">
+                <p>iOS turns the microphone off in a hidden tab, even with <code>pauseWhenHidden: false</code>. A phone call or another app may also mute it without telling the page; that part of the recording is silent.</p>
+              </div>
+            </div>
+            <div class="opt">
+              <div class="opt-name">lost microphone<span class="opt-type">Safari</span></div>
+              <div class="opt-body">
+                <p>Safari may drop the collected data when a microphone is unplugged. The recording then ends as <code>"failed"</code>.</p>
+              </div>
+            </div>
+          </div>
+          <h3 id="formats">
+            Formats<a class="anchor" href="#formats" aria-label="Link to Formats">#</a>
+          </h3>
+          <p>
+            Browsers record different formats. The first supported one from this list is used, and if none is, the browser chooses:
+          </p>
+          <div class="snippet">
+            <div class="snippet-head"><span class="snippet-lang">ts</span></div>
+            <pre><code data-lang="ts">const defaultOrder = [
+  "audio/webm;codecs=opus",
+  "audio/mp4;codecs=mp4a.40.2",
+  "audio/mp4",
+  "audio/ogg;codecs=opus",
+  "audio/webm",
+];</code></pre>
+          </div>
+          <p>
+            Safari before 18.4 records only MP4, and older versions of it may not play a WebM file recorded in Chrome. If recordings move between devices, prefer MP4 where it is available, or convert with <a href="#wav"><code>toWav()</code></a>:
+          </p>
+          <div class="snippet">
+            <div class="snippet-head"><span class="snippet-lang">ts</span></div>
+            <pre><code data-lang="ts">const recorder = createAudioRecorder({
+  mimeType: ["audio/mp4;codecs=mp4a.40.2", "audio/mp4", "audio/webm;codecs=opus"],
+});</code></pre>
+          </div>
+        </section>
+
+        <section id="ssr">
+          <h2>
+            SSR<a class="anchor" href="#ssr" aria-label="Link to SSR">#</a>
+          </h2>
+          <p>
+            Importing the package and creating a recorder or a player is safe on a server: browser APIs are touched only when you call a method. Without them <code>isRecordingSupported()</code> returns <code>false</code>, and <code>start()</code>, <code>play()</code> and <code>toWav()</code> reject with <code>UNSUPPORTED</code>. The initial state is the same on both sides: no recording, an <code>"idle"</code> player.
+          </p>
+        </section>
+
+        <section id="typescript">
+          <h2>
+            TypeScript<a class="anchor" href="#typescript" aria-label="Link to TypeScript">#</a>
+          </h2>
+          <p>
+            The package is written in strict TypeScript. Statuses, finish reasons and error codes are string unions, so a <code>switch</code> over them is checked, and state is read-only:
+          </p>
+          <div class="snippet">
+            <div class="snippet-head"><span class="snippet-lang">ts</span></div>
+            <pre><code data-lang="ts">import { type FinishReason, createAudioRecorder } from "@dmytromykhailiuk/audio-kit";
+
+const messages: Record&lt;FinishReason, string&gt; = {
+  stopped: "Saved",
+  "max-duration": "Time limit reached",
+  "max-size": "Size limit reached",
+  interrupted: "The microphone was disconnected",
+}; // a missing reason is a compile error
+
+recording.status = "paused";
+// ✗ Cannot assign to 'status' because it is a read-only property
+createAudioRecorder({ maxDuration: "30s" });
+// ✗ Type 'string' is not assignable to type 'number'
+await recorder.start({ minDuration: 1 });
+// ✗ 'minDuration' does not exist in type 'StartOptions' — it is a recorder option</code></pre>
+          </div>
+        </section>
+
+        <section id="exports">
+          <h2>
+            Exports<a class="anchor" href="#exports" aria-label="Link to Exports">#</a>
+          </h2>
+          <h4>Values</h4>
+          <p>
+            <code>createAudioRecorder</code>, <code>createAudioPlayer</code>, <code>toWav</code>, <code>isRecordingSupported</code>, <code>AudioKitError</code>
+          </p>
+          <h4>Types</h4>
+          <p>
+            <code>Recording</code>, <code>RecordingStatus</code>, <code>FinishReason</code>, <code>AudioRecorder</code>, <code>AudioRecorderOptions</code>, <code>StartOptions</code>, <code>AudioPlayer</code>, <code>AudioPlayerOptions</code>, <code>PlayerStatus</code>, <code>AudioSource</code>, <code>LoadedAudio</code>, <code>PlayOptions</code>, <code>Playback</code>, <code>ToWavOptions</code>, <code>AudioKitErrorCode</code>, <code>Unsubscribe</code>
+          </p>
+        </section>
+
+        <footer>
+          <p>
+            MIT ·
+            <a href="https://github.com/dmytromykhailiuk/audio-kit"
+              >github.com/dmytromykhailiuk/audio-kit</a
+            >
+            · <code>npm i @dmytromykhailiuk/audio-kit</code>
+          </p>
+        </footer>
+      </main>
+    </div>
+    <script>
+      (function () {
+        "use strict";
+
+        // Everything here is progressive enhancement: the page is fully readable
+        // without it. Each part is isolated so one failure cannot take the rest down.
+        function attempt(fn) {
+          try {
+            fn();
+          } catch (err) {
+            if (window.console) console.warn("[docs]", err);
+          }
+        }
+
+        /* ── theme toggle ─────────────────────────────────────────────── */
+        attempt(function () {
+          var root = document.documentElement;
+          var toggle = document.getElementById("theme-toggle");
+          if (!toggle) return;
+
+          function prefersDark() {
+            // matchMedia is missing in some embedded/older engines — treating that
+            // as "light" is harmless, throwing here would kill the whole script.
+            return (
+              typeof window.matchMedia === "function" &&
+              window.matchMedia("(prefers-color-scheme: dark)").matches
+            );
+          }
+          function currentTheme() {
+            return (
+              root.getAttribute("data-theme") ||
+              (prefersDark() ? "dark" : "light")
+            );
+          }
+          function label() {
+            toggle.setAttribute(
+              "aria-label",
+              currentTheme() === "dark"
+                ? "Switch to light theme"
+                : "Switch to dark theme"
+            );
+          }
+          toggle.addEventListener("click", function () {
+            root.setAttribute(
+              "data-theme",
+              currentTheme() === "dark" ? "light" : "dark"
+            );
+            label();
+          });
+          label();
+        });
+
+        /* ── mobile navigation drawer ─────────────────────────────────── */
+        attempt(function () {
+          var body = document.body;
+          var toggle = document.getElementById("nav-toggle");
+          var scrim = document.getElementById("nav-scrim");
+          var rail = document.getElementById("site-rail");
+          if (!toggle || !rail) return;
+
+          function setOpen(open) {
+            body.classList.toggle("nav-open", open);
+            toggle.setAttribute("aria-expanded", open ? "true" : "false");
+            toggle.setAttribute(
+              "aria-label",
+              open ? "Close navigation" : "Open navigation"
+            );
+          }
+          toggle.addEventListener("click", function () {
+            setOpen(!body.classList.contains("nav-open"));
+          });
+          if (scrim) {
+            scrim.addEventListener("click", function () {
+              setOpen(false);
+            });
+          }
+          // picking a destination closes the drawer
+          Array.prototype.forEach.call(
+            rail.querySelectorAll("nav.toc a"),
+            function (link) {
+              link.addEventListener("click", function () {
+                setOpen(false);
+              });
+            }
+          );
+          document.addEventListener("keydown", function (e) {
+            if (e.key === "Escape") setOpen(false);
+          });
+        });
+
+        /* ── syntax highlighting ──────────────────────────────────────── */
+        function words(list) {
+          return new Set(list.split(" "));
+        }
+
+        var LITERALS = words("true false null undefined NaN Infinity nil");
+        var PRIMITIVES = words(
+          "string number boolean bigint symbol object any unknown never void"
+        );
+        var GLOBAL_CLASSES = words("JSON URL");
+        var KEYWORDS = words(
+          "const let var function return import export extends implements new " +
+            "class interface if else for in while do switch case break continue " +
+            "try catch finally throw await async yield delete typeof instanceof " +
+            "default this super void constructor debugger with"
+        );
+        var CONTEXTUAL = words(
+          "type from of as is get set enum keyof readonly declare satisfies " +
+            "infer static private public protected abstract namespace module " +
+            "asserts override accessor unique global"
+        );
+        var NATIVE_KEYWORDS = {
+          kotlin: words(
+            "package import class interface object fun val var private public " +
+              "protected internal override open abstract final sealed data enum " +
+              "companion inline suspend lateinit const vararg operator init " +
+              "constructor by if else when for while do return break continue " +
+              "try catch finally throw in is as this super typealias where"
+          ),
+          swift: words(
+            "import class struct enum protocol extension func let var private " +
+              "fileprivate public internal open final static override mutating " +
+              "lazy weak unowned init deinit subscript associatedtype typealias " +
+              "if else guard switch case default for while repeat do return " +
+              "break continue fallthrough defer try catch throw throws rethrows " +
+              "async await in is as self super where some any inout"
+          ),
+        };
+        var SHELL_KEYWORDS = words("if then else elif fi for while until do done");
+        var TYPE_LEADERS = words(
+          "new class interface type enum extends implements as is keyof " +
+            "satisfies infer instanceof struct protocol extension"
+        );
+        var MODIFIERS = words(
+          "readonly static private public protected abstract declare override " +
+            "accessor"
+        );
+        var OPERAND_KEYWORDS = words("this super self");
+
+        var SPACE = /\s+/y;
+        var COMMENT = /\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$)/y;
+        var STRING = /"(?:\\[\s\S]|[^"\\\n])*"|'(?:\\[\s\S]|[^'\\\n])*'/y;
+        var NUMBER =
+          /0[xXbBoO][\da-fA-F_]+n?|\d[\d_]*(?:\.\d[\d_]*)?(?:[eE][+-]?\d+)?[nfL]?(?![\w$])/y;
+        var WORD = /#?[A-Za-z_$][\w$]*/y;
+        var REGEX =
+          /\/(?![*\/])(?:\\[^\n]|\[(?:\\[^\n]|[^\]\\\n])*\]|[^\/\\[\n])+\/[a-z]*/y;
+        var PUNCT = /=>|\?\.(?!\d)|\.\.\.|[-+*\/%=<>!&|^~?:;,.(){}\[\]@\\]/y;
+        var GENERIC_ARROW =
+          /<(?:const\s+)?(?:[A-Za-z_$][\w$]*\s*(?:,|extends\b)|[A-Z]>\s*\()/y;
+        var TAG_START = /<(?=[A-Za-z_$>])/y;
+        var TAG_NAME = /[A-Za-z_$][\w$.:-]*/y;
+        var ATTRIBUTE = /[A-Za-z_$][\w$:-]*/y;
+        var ATTRIBUTE_VALUE = /"[^"]*"|'[^']*'/y;
+
+        function tokenize(code, options) {
+          var tokens = [];
+          var pos = 0;
+          var last = null;
+
+          function match(pattern) {
+            pattern.lastIndex = pos;
+            var found = pattern.exec(code);
+            return found ? found[0] : "";
+          }
+          function push(kind, text) {
+            var token = { kind: kind, text: text, at: pos };
+            tokens.push(token);
+            pos += text.length;
+            if (kind !== "space" && kind !== "com") last = token;
+          }
+          function take(kind, pattern) {
+            var text = match(pattern);
+            if (text) push(kind, text);
+            return text;
+          }
+          function expectsOperand() {
+            if (!last) return true;
+            if (last.kind === "id") {
+              return (
+                KEYWORDS.has(last.text) &&
+                !OPERAND_KEYWORDS.has(last.text) &&
+                code.charAt(last.at - 1) !== "."
+              );
+            }
+            if (last.kind === "punct") return !/^[)\]}]$/.test(last.text);
+            return last.kind === "tag-end";
+          }
+          function startsLine() {
+            return /(?:^|\n)[ \t]*$/.test(code.slice(0, pos));
+          }
+          function startsElement() {
+            return (
+              options.jsx &&
+              match(TAG_START) &&
+              !match(GENERIC_ARROW) &&
+              (expectsOperand() || (last.text === "}" && startsLine()))
+            );
+          }
+
+          function readTemplate() {
+            var start = pos;
+            var end = pos + 1;
+            function flush() {
+              pos = start;
+              if (end > start) push("str", code.slice(start, end));
+            }
+            while (end < code.length) {
+              var char = code.charAt(end);
+              if (char === "\\") {
+                end = Math.min(end + 2, code.length);
+              } else if (char === "`") {
+                end += 1;
+                break;
+              } else if (char === "$" && code.charAt(end + 1) === "{") {
+                flush();
+                push("punct", "${");
+                readCode("}");
+                if (pos < code.length) push("punct", "}");
+                start = end = pos;
+              } else {
+                end += 1;
+              }
+            }
+            flush();
+          }
+
+          function readBraces() {
+            push("punct", "{");
+            readCode("}");
+            if (pos < code.length) push("punct", "}");
+          }
+
+          function readTypeArguments() {
+            var depth = 0;
+            do {
+              var char = code.charAt(pos);
+              if (char === "<") depth += 1;
+              if (char === ">") depth -= 1;
+              if (!readToken()) return;
+            } while (depth > 0 && pos < code.length);
+          }
+
+          function readName() {
+            var name = match(TAG_NAME);
+            if (name) push(/^[A-Z]|\./.test(name) ? "type" : "tag", name);
+          }
+
+          function readElement() {
+            push("tag-punct", "<");
+            readName();
+            if (code.charAt(pos) === "<") readTypeArguments();
+            while (pos < code.length) {
+              if (take("space", SPACE) || take("com", COMMENT)) continue;
+              if (code.startsWith("/>", pos)) {
+                push("tag-end", "/>");
+                return;
+              }
+              var char = code.charAt(pos);
+              if (char === ">") {
+                push("tag-punct", ">");
+                readChildren();
+                return;
+              }
+              if (char === "{") readBraces();
+              else if (char === "=") push("tag-punct", "=");
+              else if (char === "<" && startsElement()) readElement();
+              else if (
+                !take("str", ATTRIBUTE_VALUE) &&
+                !take("key", ATTRIBUTE)
+              ) {
+                push("plain", char);
+              }
+            }
+          }
+
+          function readChildren() {
+            while (pos < code.length) {
+              if (code.startsWith("</", pos)) {
+                push("tag-punct", "</");
+                readName();
+                take("space", SPACE);
+                if (code.charAt(pos) === ">") push("tag-end", ">");
+                return;
+              }
+              if (match(TAG_START)) readElement();
+              else if (code.charAt(pos) === "{") readBraces();
+              else push("plain", match(/<?[^<{]*/y));
+            }
+          }
+
+          function readToken() {
+            if (take("space", SPACE) || take("com", COMMENT)) return true;
+            if (options.script) {
+              if (code.charAt(pos) === "`") {
+                readTemplate();
+                return true;
+              }
+              if (startsElement()) {
+                readElement();
+                return true;
+              }
+              if (expectsOperand() && take("str", REGEX)) return true;
+            }
+            if (
+              take("str", STRING) ||
+              take("num", NUMBER) ||
+              take("id", WORD) ||
+              take("punct", PUNCT)
+            ) {
+              return true;
+            }
+            if (pos >= code.length) return false;
+            push("plain", code.charAt(pos));
+            return true;
+          }
+
+          function readCode(closing) {
+            var depth = 0;
+            while (pos < code.length) {
+              var char = code.charAt(pos);
+              if (closing && char === closing && depth === 0) return;
+              if (char === "{") depth += 1;
+              if (char === "}") depth -= 1;
+              readToken();
+            }
+          }
+
+          readCode("");
+          return tokens;
+        }
+
+        var PAIRS = { "(": ")", "[": "]", "{": "}", "${": "}" };
+
+        function classify(tokens, code, native) {
+          var list = tokens.filter(function (token) {
+            return token.kind !== "space" && token.kind !== "com";
+          });
+          var open = [];
+          var brackets = [];
+          list.forEach(function (token, i) {
+            token.scope = open.length ? list[open[open.length - 1]].text : "";
+            if (token.kind !== "punct") return;
+            if (PAIRS[token.text]) {
+              open.push(i);
+            } else if (
+              open.length &&
+              PAIRS[list[open[open.length - 1]].text] === token.text
+            ) {
+              brackets[open.pop()] = i;
+            }
+          });
+
+          function textAt(i) {
+            var token = list[i];
+            return token && token.kind !== "str" ? token.text : "";
+          }
+          function touches(i) {
+            return (
+              !!list[i + 1] &&
+              list[i].at + list[i].text.length === list[i + 1].at
+            );
+          }
+          function skipAngles(i) {
+            var depth = 0;
+            for (; i < list.length; i++) {
+              var text = textAt(i);
+              if (text === "<") depth += 1;
+              else if (text === ">") depth -= 1;
+              else if (PAIRS[text]) {
+                if (!brackets[i]) return -1;
+                i = brackets[i];
+              } else if (/^[;)\]}]$/.test(text)) return -1;
+              if (depth === 0) return i + 1;
+            }
+            return -1;
+          }
+          function isCall(i) {
+            var next = i + 1;
+            if (textAt(next) === "?." || (textAt(next) === "!" && touches(i))) {
+              next += 1;
+            } else if (textAt(next) === "?" && touches(i) && touches(next)) {
+              next += 1;
+            }
+            if (textAt(next) === "<" && touches(next - 1)) {
+              next = skipAngles(next);
+            }
+            return textAt(next) === "(";
+          }
+          function isFunctionValue(i) {
+            if (textAt(i) !== "=") return false;
+            i += 1;
+            if (textAt(i) === "async") i += 1;
+            if (textAt(i) === "function") return true;
+            if (textAt(i) === "<") i = skipAngles(i);
+            if (textAt(i) === "(") {
+              var after = textAt((brackets[i] || list.length) + 1);
+              return after === "=>" || after === ":";
+            }
+            return !!list[i] && list[i].kind === "id" && textAt(i + 1) === "=>";
+          }
+          function opensMember(i) {
+            var before = list[i - 1];
+            if (!before) return true;
+            if (before.kind === "id" && MODIFIERS.has(before.text)) return true;
+            if (/^[{,;]$/.test(textAt(i - 1))) return true;
+            return (
+              (before.kind !== "punct" || /^[)\]}>]$/.test(before.text)) &&
+              /\n\s*$/.test(code.slice(0, list[i].at))
+            );
+          }
+          function isKey(i) {
+            var next = textAt(i + 1);
+            if (next === "?" && touches(i)) next = textAt(i + 2);
+            return next === ":" && !/^[(\[]$/.test(list[i].scope);
+          }
+          function isMethodSignature(i) {
+            return (
+              textAt(i + 1) === "(" &&
+              list[i].scope === "{" &&
+              textAt((brackets[i + 1] || list.length) + 1) === ":"
+            );
+          }
+          function isContextualKeyword(i) {
+            var word = list[i].text;
+            var before = list[i - 1];
+            var after = list[i + 1];
+            if (!after) return false;
+            if (word === "from") return after.kind === "str";
+            var next = textAt(i + 1);
+            var afterOperand =
+              !!before &&
+              (before.kind !== "punct" || /^[)\]}*>]$/.test(before.text));
+            if (/^(?:as|is|of|satisfies)$/.test(word)) {
+              return (
+                afterOperand &&
+                (after.kind !== "punct" || /^(?:[({\[<]|\.\.\.)$/.test(next))
+              );
+            }
+            if (
+              word !== "enum" &&
+              /^(?:const|let|var|function)$/.test(textAt(i - 1))
+            ) {
+              return false;
+            }
+            if (word === "type" && /^(?:import|export)$/.test(textAt(i - 1))) {
+              return after.kind === "id" || /^[{*]$/.test(next);
+            }
+            if (word === "keyof") {
+              return after.kind === "id" || /^[({]$/.test(next);
+            }
+            if (word === "readonly" && next === "[") return true;
+            if (after.kind !== "id") return false;
+            return !/\n/.test(code.slice(list[i].at, after.at));
+          }
+          function isVoidOperator(i) {
+            var after = list[i + 1];
+            return (
+              !!after &&
+              after.kind === "id" &&
+              !/^[:|]$/.test(textAt(i - 1)) &&
+              !/\n/.test(code.slice(list[i].at, after.at))
+            );
+          }
+          function isType(i) {
+            var word = list[i].text;
+            var before = textAt(i - 1);
+            if (TYPE_LEADERS.has(before) && textAt(i - 2) !== "*") return true;
+            if (!/^[A-Z]/.test(word)) return false;
+            return (
+              word.length === 1 ||
+              /[a-z]/.test(word) ||
+              GLOBAL_CLASSES.has(word)
+            );
+          }
+
+          function kindOf(i) {
+            var word = list[i].text;
+            var before = textAt(i - 1);
+            var next = textAt(i + 1);
+            var keywords = native || KEYWORDS;
+
+            if (before === "." || before === "?.") {
+              return isCall(i) ? "fn" : "key";
+            }
+            if (before === "@") return "fn";
+            if (
+              isKey(i) &&
+              opensMember(i) &&
+              (word !== "default" || /^[{,]$/.test(before))
+            ) {
+              return "key";
+            }
+            if (LITERALS.has(word)) return "num";
+            if (!native) {
+              if (word === "void") return isVoidOperator(i) ? "kw" : "type";
+              if (CONTEXTUAL.has(word) && isContextualKeyword(i)) return "kw";
+              if (PRIMITIVES.has(word) && !isCall(i)) {
+                var shorthand =
+                  list[i].scope === "{" &&
+                  /^[{,]$/.test(before) &&
+                  /^[,}=]$/.test(next);
+                var declared = /^(?:const|let|var)$/.test(before);
+                return shorthand || declared || next === "=" || next === ":"
+                  ? "plain"
+                  : "type";
+              }
+            }
+            if (
+              !native &&
+              word !== "default" &&
+              list[i].scope === "{" &&
+              /^[{,]$/.test(before) &&
+              /^[,}]$/.test(next)
+            ) {
+              return isType(i) ? "type" : "plain";
+            }
+            if (keywords.has(word)) {
+              return !native &&
+                word !== "constructor" &&
+                before !== "case" &&
+                opensMember(i) &&
+                isMethodSignature(i)
+                ? "fn"
+                : "kw";
+            }
+            if (isCall(i)) {
+              return isType(i) && (native || TYPE_LEADERS.has(before))
+                ? "type"
+                : "fn";
+            }
+            if (isType(i)) {
+              return isFunctionValue(i + 1) ? "fn" : "type";
+            }
+            return isFunctionValue(i + 1) ? "fn" : "plain";
+          }
+
+          list.forEach(function (token, i) {
+            if (token.kind === "id") token.result = kindOf(i);
+          });
+        }
+
+        function highlightCode(code, lang) {
+          var native = NATIVE_KEYWORDS[lang];
+          var tokens = tokenize(code, {
+            script: !native,
+            jsx: !native && (lang !== "ts" || /<\/|\/>/.test(code)),
+          });
+          classify(tokens, code, native);
+          return tokens.map(function (token) {
+            return [token.result || token.kind, token.text];
+          });
+        }
+
+        function highlightJson(code) {
+          var pattern =
+            /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\\n])*")(?=(\s*:)?)|(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|\b(?:true|false|null)\b)|([{}\[\],:])|[\s\S]/g;
+          var parts = [];
+          var m;
+          while ((m = pattern.exec(code)) !== null) {
+            var kind = "plain";
+            if (m[1]) kind = "com";
+            else if (m[2]) kind = m[3] ? "key" : "str";
+            else if (m[4]) kind = "num";
+            else if (m[5]) kind = "punct";
+            parts.push([kind, m[0]]);
+          }
+          return parts;
+        }
+
+        function highlightShell(code) {
+          if (/\{\s*[\w-]+:\s[^{}]*;/.test(code)) return [["plain", code]];
+
+          var pattern =
+            /(\\\n)|(\n)|([^\S\n]+)|(#(?=[\s!]|$)[^\n]*)|("(?:\\[\s\S]|[^"\\])*"|'[^']*')|(&&|\|\||\$\(|[|;()&<>])|((?:\\[^\n]|\$(?!\()|[^\s"'|;()&<>\\$])+)|[\s\S]/g;
+          var parts = [];
+          var expectsCommand = true;
+          var startsWord = true;
+          var m;
+          while ((m = pattern.exec(code)) !== null) {
+            var text = m[0];
+            var kind = "plain";
+            if (m[2]) expectsCommand = true;
+            else if (m[4] && startsWord) kind = "com";
+            else if (m[5]) {
+              kind = "str";
+              expectsCommand = false;
+            } else if (m[6]) {
+              kind = "punct";
+              expectsCommand =
+                /[|;&]|\$\(/.test(text) || (text === "(" && startsWord);
+            } else if (m[7] && startsWord) {
+              if (/^--?[A-Za-z]/.test(text)) {
+                var flag = text.split("=")[0];
+                parts.push(["key", flag]);
+                text = text.slice(flag.length);
+                expectsCommand = false;
+              } else if (expectsCommand && text === "$") {
+                kind = "punct";
+              } else if (expectsCommand && SHELL_KEYWORDS.has(text)) {
+                kind = "kw";
+              } else if (expectsCommand && !/^\w+=/.test(text)) {
+                kind = "fn";
+                expectsCommand = false;
+              }
+            }
+            startsWord = !!(m[1] || m[2] || m[3] || m[6]);
+            parts.push([kind, text]);
+          }
+          return parts;
+        }
+
+        var HIGHLIGHTERS = {
+          ts: highlightCode,
+          tsx: highlightCode,
+          js: highlightCode,
+          kotlin: highlightCode,
+          swift: highlightCode,
+          json: highlightJson,
+          sh: highlightShell,
+        };
+        var TOKEN_CLASSES = {
+          kw: "tok-kw",
+          str: "tok-str",
+          num: "tok-num",
+          com: "tok-com",
+          fn: "tok-fn",
+          type: "tok-type",
+          key: "tok-key",
+          tag: "tok-tag",
+          punct: "tok-punct",
+          "tag-punct": "tok-punct",
+          "tag-end": "tok-punct",
+        };
+
+        function esc(s) {
+          return s
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;");
+        }
+
+        function render(parts) {
+          return parts
+            .map(function (part) {
+              var name = TOKEN_CLASSES[part[0]];
+              return name && part[1]
+                ? '<span class="' + name + '">' + esc(part[1]) + "</span>"
+                : esc(part[1]);
+            })
+            .join("");
+        }
+
+        Array.prototype.forEach.call(
+          document.querySelectorAll("code[data-lang]"),
+          function (block) {
+            attempt(function () {
+              var lang = block.getAttribute("data-lang");
+              if (!Object.prototype.hasOwnProperty.call(HIGHLIGHTERS, lang))
+                return;
+              var code = block.textContent;
+              block.innerHTML = render(HIGHLIGHTERS[lang](code, lang));
+            });
+          }
+        );
+
+        /* ── table-of-contents scroll spy ─────────────────────────────── */
+        attempt(function () {
+          if (!("IntersectionObserver" in window)) return;
+
+          var byId = {};
+          var targets = [];
+          Array.prototype.forEach.call(
+            document.querySelectorAll("nav.toc a"),
+            function (link) {
+              var id = link.getAttribute("href").slice(1);
+              var el = document.getElementById(id);
+              if (!el) return;
+              byId[id] = link;
+              targets.push(el);
+            }
+          );
+          if (!targets.length) return;
+
+          var active = null;
+          function setActive(id) {
+            if (id === active) return;
+            if (active && byId[active])
+              byId[active].classList.remove("is-active");
+            active = id;
+            if (byId[id]) byId[id].classList.add("is-active");
+          }
+
+          var visible = {};
+          var observer = new IntersectionObserver(
+            function (entries) {
+              entries.forEach(function (entry) {
+                visible[entry.target.id] = entry.isIntersecting;
+              });
+              // Highlight the first section, in document order, that is on screen.
+              for (var i = 0; i < targets.length; i++) {
+                if (visible[targets[i].id]) {
+                  setActive(targets[i].id);
+                  return;
+                }
+              }
+            },
+            { rootMargin: "0px 0px -70% 0px", threshold: 0 }
+          );
+          targets.forEach(function (el) {
+            observer.observe(el);
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>
